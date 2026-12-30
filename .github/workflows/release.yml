@@ -36,11 +36,15 @@ jobs:
       - run: npm run check
       - run: npm run check:pkg
       - run: node examples/testing-with-mocks.ts
-      - name: Publish to npm with provenance
-        # Uses npm OIDC Trusted Publishing automatically when NPM_TOKEN is unset
-        run: npm publish --provenance --access public
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+      - name: Ensure npm supports staged publishing
+        run: |
+          if ! npm stage --help >/dev/null 2>&1; then
+            npm install -g npm@latest
+          fi
+          npm --version
+      - name: Stage package on npm with provenance
+        # Uses npm OIDC Trusted Publishing (stage-only) -> approve with 2FA on npmjs.com
+        run: npm stage publish --provenance --access public
       - name: Create GitHub Release
         run: gh release create "$GITHUB_REF_NAME" --generate-notes --verify-tag
         env:
