@@ -1,0 +1,1228 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <script>
+      try {
+        const saved = localStorage.getItem('color-scheme');
+        if (saved === 'light' || saved === 'dark') {
+          document.querySelector('meta[name="color-scheme"]').content = saved;
+        }
+      } catch {}
+    </script>
+    <title>API Reference — nsqjs</title>
+    <meta
+      name="description"
+      content="Complete TypeScript API reference for nsqjs v1.0: Consumer, Producer, ProducerPool, Message, defineTopic, NSQError, inspectAll, DIAGNOSTIC_CHANNELS, and nsqjs/testing."
+    />
+    <link rel="canonical" href="https://nsqjs.com/api.html" />
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="styles.css" />
+    <script type="module" src="app.js"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <header class="site-header">
+      <div class="container header-inner">
+        <a class="brand" href="index.html" aria-label="nsqjs home">
+          <span class="brand-name">nsqjs</span>
+          <span class="brand-version">v1.0</span>
+        </a>
+
+        <nav class="site-nav" aria-label="Primary">
+          <a href="index.html#quickstart">Quickstart</a>
+          <a href="index.html#features">Features</a>
+          <a href="index.html#configuration">Config</a>
+          <a href="index.html#benchmarks">Benchmarks</a>
+          <a href="api.html" aria-current="page">API</a>
+          <a href="index.html#upgrade">Upgrade</a>
+        </nav>
+
+        <div class="header-actions">
+          <a
+            class="icon-link github-link"
+            href="https://github.com/dudleycarr/nsqjs"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path
+                d="M12 2C6.48 2 2 6.59 2 12.25c0 4.53 2.87 8.37 6.84 9.73.5.09.68-.22.68-.49 0-.24-.01-1.05-.01-1.9-2.78.62-3.37-1.21-3.37-1.21-.45-1.19-1.11-1.5-1.11-1.5-.91-.64.07-.63.07-.63 1 .07 1.53 1.06 1.53 1.06.89 1.57 2.34 1.12 2.91.85.09-.66.35-1.12.63-1.37-2.22-.26-4.56-1.14-4.56-5.07 0-1.12.39-2.03 1.03-2.75-.1-.26-.45-1.3.1-2.71 0 0 .84-.28 2.75 1.05a9.36 9.36 0 0 1 5 0c1.91-1.33 2.75-1.05 2.75-1.05.55 1.41.2 2.45.1 2.71.64.72 1.03 1.63 1.03 2.75 0 3.94-2.34 4.81-4.57 5.06.36.32.68.94.68 1.9 0 1.37-.01 2.48-.01 2.82 0 .27.18.59.69.49A10.27 10.27 0 0 0 22 12.25C22 6.59 17.52 2 12 2Z"
+              />
+            </svg>
+            <span class="header-link-label">GitHub</span>
+            <span class="star-count">
+              <svg class="star-icon" width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
+              </svg>
+              <span data-gh-stars>558</span>
+              <span class="sr-only">stars</span>
+            </span>
+          </a>
+
+          <a
+            class="icon-link"
+            href="https://www.npmjs.com/package/nsqjs"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="nsqjs on npm"
+          >
+            <span class="npm-badge" aria-hidden="true">npm</span>
+          </a>
+
+          <button type="button" class="theme-toggle" data-theme-toggle>
+            <span class="theme-to-light">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="4" />
+                <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+              </svg>
+              <span class="sr-only">Switch to light mode</span>
+            </span>
+            <span class="theme-to-dark">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79Z" />
+              </svg>
+              <span class="sr-only">Switch to dark mode</span>
+            </span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main id="main" class="container api-layout">
+      <aside class="api-sidebar" aria-label="API navigation">
+        <div class="api-search">
+          <label class="sr-only" for="api-filter">Filter API symbols</label>
+          <input
+            id="api-filter"
+            type="search"
+            placeholder="Filter symbols..."
+            autocomplete="off"
+            data-api-filter
+          />
+        </div>
+
+        <nav class="api-toc" aria-label="Table of contents">
+          <a href="#exports">Package Exports</a>
+          <a href="#consumer">Consumer</a>
+          <a href="#message">Message &amp; RequeueError</a>
+          <a href="#producer">Producer</a>
+          <a href="#producer-pool">ProducerPool</a>
+          <a href="#topics">Typed Topics &amp; Schemas</a>
+          <a href="#config">Config &amp; Backoff</a>
+          <a href="#errors">Errors &amp; Type Guards</a>
+          <a href="#observability">Inspection &amp; Diagnostics</a>
+          <a href="#testing">nsqjs/testing</a>
+          <a href="#utilities">Utilities &amp; Transport</a>
+        </nav>
+      </aside>
+
+      <div class="api-content" data-api-content>
+        <header class="api-intro">
+          <p class="section-kicker">API Reference &middot; v1.0.0</p>
+          <h1><code>nsqjs</code> API Documentation</h1>
+          <p class="section-desc">
+            ESM-only TypeScript API for Node.js 22+, Bun, and Deno. All durations are in milliseconds.
+            Looking for a compact LLM reference? Fetch
+            <a href="https://github.com/dudleycarr/nsqjs/blob/main/llms.txt" target="_blank" rel="noopener noreferrer"><code>nsqjs/llms.txt</code></a>.
+          </p>
+        </header>
+
+        <p class="api-empty" data-api-empty hidden>No matching API symbols found.</p>
+
+        <!-- Package Exports -->
+        <section id="exports" class="api-section" data-api-section>
+          <h2>Package Exports</h2>
+          <div class="api-entry" data-api-entry>
+            <div class="code-block">
+              <pre><code><span class="tok-kw">import</span> {
+  Consumer, Producer, ProducerPool, Message, RequeueError,
+  defineTopic, isTopicDefinition,
+  NSQError, NSQConfigError, NSQProtocolError, NSQTimeoutError, NSQPoolError, isNSQError,
+  inspectAll, enableSignalInspection, INSPECT_GLOBAL_SYMBOL,
+  DIAGNOSTIC_CHANNELS, subscribeDiagnostics,
+  ExponentialStrategy, FullJitterStrategy,
+  resolveConfig, validateConfig, createConsoleLogger,
+  queryLookupd, queryLookupds, buildLookupUrl,
+  isValidTopicName, isValidChannelName, FrameType, MAGIC_V2, nodeTransport, VERSION,
+} <span class="tok-kw">from</span> <span class="tok-str">'nsqjs'</span>;
+
+<span class="tok-kw">import</span> { MockNSQD, MockLookupd } <span class="tok-kw">from</span> <span class="tok-str">'nsqjs/testing'</span>;</code></pre>
+            </div>
+          </div>
+        </section>
+
+        <!-- Consumer -->
+        <section id="consumer" class="api-section" data-api-section>
+          <h2><code>Consumer&lt;T = unknown&gt;</code></h2>
+          <p class="api-lead">
+            High-level NSQ consumer with <code>nsqlookupd</code> discovery, direct <code>nsqd</code> auto-reconnect,
+            adaptive or even RDY distribution, backoff strategies, <code>maxAttempts</code> auto-discard, and
+            graceful <code>CLS</code> shutdown. Implements <code>AsyncDisposable</code> (<code>await using</code>).
+          </p>
+
+          <article class="api-entry" id="consumer-constructor" data-api-entry>
+            <h3><a href="#consumer-constructor"><code>new Consumer(topic, channel, config?, options?)</code></a></h3>
+            <pre class="api-sig"><code><span class="tok-kw">new</span> <span class="tok-ty">Consumer</span>&lt;T = <span class="tok-ty">unknown</span>&gt;(
+  topic: <span class="tok-ty">string</span> | <a class="tok-link" href="#topic-types">TopicDefinition</a>&lt;<span class="tok-ty">unknown</span>, T&gt;,
+  channel: <span class="tok-ty">string</span>,
+  config?: <a class="tok-link" href="#consumer-config">ConsumerConfig</a>&lt;T&gt;,
+  options?: <a class="tok-link" href="#consumer-options">ConsumerOptions</a>&lt;T&gt;,
+)</code></pre>
+            <p>
+              Validates <code>topic</code>, <code>channel</code>, and <code>config</code> upfront (throwing
+              <a href="#error-classes"><code>NSQError('ERR_NSQ_VALIDATION')</code></a> or
+              <a href="#error-classes"><code>NSQConfigError</code></a>). When passed a
+              <a href="#topic-types"><code>TopicDefinition</code></a> from <a href="#define-topic"><code>defineTopic()</code></a>,
+              <code>msg.json()</code> automatically validates against its schema and infers type <code>T</code>.
+            </p>
+          </article>
+
+          <article class="api-entry" id="consumer-config" data-api-entry>
+            <h3><a href="#consumer-config"><code>ConsumerConfig&lt;T&gt;</code> &amp; <code>ConsumerHooks&lt;T&gt;</code></a></h3>
+            <pre class="api-sig"><code><span class="tok-kw">interface</span> <span class="tok-ty">ConsumerConfig</span>&lt;T = <span class="tok-ty">unknown</span>&gt; <span class="tok-kw">extends</span> <a class="tok-link" href="#config-types">ConsumerConfigInput</a> {
+  hooks?: <a class="tok-link" href="#consumer-config">ConsumerHooks</a>&lt;T&gt;;
+  allowNsqdAddress?: (address: <span class="tok-ty">string</span>) =&gt; <span class="tok-ty">boolean</span>;
+}
+
+<span class="tok-kw">interface</span> <span class="tok-ty">ConsumerHooks</span>&lt;T = <span class="tok-ty">unknown</span>&gt; {
+  onConnected?: (address: <span class="tok-ty">string</span>) =&gt; <span class="tok-ty">void</span>;
+  onDisconnected?: (address: <span class="tok-ty">string</span>) =&gt; <span class="tok-ty">void</span>;
+  onDiscard?: (msg: <a class="tok-link" href="#message">Message</a>&lt;T&gt;) =&gt; <span class="tok-ty">unknown</span>;  <span class="tok-cm">// may be async; awaited before FIN &amp; drained by stop()</span>
+  onBackoff?: (durationMs: <span class="tok-ty">number</span>, attempt: <span class="tok-ty">number</span>) =&gt; <span class="tok-ty">void</span>;
+  onResume?: () =&gt; <span class="tok-ty">void</span>;
+  onError?: (err: <span class="tok-ty">Error</span>) =&gt; <span class="tok-ty">void</span>;               <span class="tok-cm">// transient drops have isNSQError(err) &amp;&amp; err.retryable</span>
+  onHandlerError?: (err: <span class="tok-ty">Error</span>, msg: <a class="tok-link" href="#message">Message</a>&lt;T&gt;) =&gt; <span class="tok-ty">void</span>;
+}</code></pre>
+            <p>
+              Extends <a href="#config-types"><code>ConsumerConfigInput</code></a> (all flow-control, backoff, lookupd,
+              compression, TLS, and auth settings; see also the <a href="index.html#configuration">Configuration table</a>)
+              with lifecycle hooks and an optional <code>allowNsqdAddress</code> SSRF allowlist filter for hosts
+              discovered via <code>nsqlookupd</code>.
+            </p>
+          </article>
+
+          <article class="api-entry" id="consumer-options" data-api-entry>
+            <h3><a href="#consumer-options"><code>ConsumerOptions&lt;T&gt;</code></a></h3>
+            <pre class="api-sig"><code><span class="tok-kw">interface</span> <span class="tok-ty">ConsumerOptions</span>&lt;T = <span class="tok-ty">unknown</span>&gt; {
+  transport?: <a class="tok-link" href="#transport-interfaces">Transport</a>;
+  hooks?: <a class="tok-link" href="#consumer-config">ConsumerHooks</a>&lt;T&gt;;
+  fetchImpl?: <span class="tok-kw">typeof</span> fetch;
+  allowNsqdAddress?: (address: <span class="tok-ty">string</span>) =&gt; <span class="tok-ty">boolean</span>;
+}</code></pre>
+            <p>
+              Optional 4th argument to <code>new Consumer()</code> for dependency injection: plug in a custom
+              <a href="#transport-interfaces"><code>Transport</code></a> or <code>fetchImpl</code> (such as
+              <a href="#mock-nsqd"><code>mock.transport</code></a> and
+              <a href="#mock-lookupd"><code>lookupd.fetchImpl</code></a> from <code>nsqjs/testing</code>).
+              <code>hooks</code> and <code>allowNsqdAddress</code> may be passed in either <code>config</code> or
+              <code>options</code>.
+            </p>
+          </article>
+
+          <article class="api-entry" id="consumer-handle" data-api-entry>
+            <h3><a href="#consumer-handle"><code>consumer.handle(handler, options?)</code></a></h3>
+            <pre class="api-sig"><code><span class="tok-fn">handle</span>(
+  handler: (msg: <a class="tok-link" href="#message">Message</a>&lt;T&gt;, ctx: { readonly signal: <span class="tok-ty">AbortSignal</span> }) =&gt; <span class="tok-ty">void</span> | <span class="tok-ty">Promise</span>&lt;<span class="tok-ty">void</span>&gt;,
+  options?: { concurrency?: <span class="tok-ty">number</span>; autoTouch?: <span class="tok-ty">boolean</span> | <span class="tok-ty">number</span> },
+): <span class="tok-kw">this</span></code></pre>
+            <p>
+              Registers the message handler (mirrors <code>go-nsq</code>&apos;s <code>AddConcurrentHandlers</code>).
+              Returning or resolving automatically sends <code>FIN</code>; throwing sends <code>REQ</code> with
+              consumer backoff unless a <a href="#requeue-error"><code>RequeueError</code></a> with
+              <code>{ backoff: false }</code> is thrown or <code>msg.disableAutoResponse()</code> was called.
+            </p>
+            <ul class="api-list">
+              <li><code>concurrency</code> (default <code>1</code>): max concurrent handler executions. Set <code>config.maxInFlight &gt;= concurrency</code>.</li>
+              <li><code>autoTouch</code> (default <code>false</code>): queue-aware periodic <code>TOUCH</code> while handlers run (<code>true</code> touches at 50% of <code>msgTimeout</code>, or pass an explicit ms interval <code>&gt;= 10</code>). Stops automatically on settle, response, or <code>maxMsgTimeout</code>.</li>
+              <li><code>ctx.signal</code>: aborted if <code>stop({ signal })</code> times out waiting for handlers to drain.</li>
+            </ul>
+          </article>
+
+          <article class="api-entry" id="consumer-messages" data-api-entry>
+            <h3><a href="#consumer-messages"><code>consumer.messages(options?)</code></a></h3>
+            <pre class="api-sig"><code><span class="tok-fn">messages</span>(options?: { signal?: <span class="tok-ty">AbortSignal</span>; max?: <span class="tok-ty">number</span> }): <span class="tok-ty">AsyncIterable</span>&lt;<a class="tok-link" href="#message">Message</a>&lt;T&gt;&gt;</code></pre>
+            <p>
+              Consumes messages via <code>for await (const msg of consumer.messages())</code>. Callers must
+              explicitly call <code>await msg.finish()</code> or <code>await msg.requeue()</code>. Pass
+              <code>{ max, signal }</code> to bound iteration by message count or abort signal; calling
+              <code>consumer.stop()</code> also terminates the iterator cleanly. Mutually exclusive with
+              <code>handle()</code>.
+            </p>
+          </article>
+
+          <article class="api-entry" id="consumer-connect" data-api-entry>
+            <h3><a href="#consumer-connect">Connection &amp; Discovery Methods</a></h3>
+            <pre class="api-sig"><code><span class="tok-fn">connectToNSQD</span>(address: <span class="tok-ty">string</span>): <span class="tok-ty">Promise</span>&lt;<span class="tok-ty">void</span>&gt;
+<span class="tok-fn">connectToNSQDs</span>(addresses: <span class="tok-kw">readonly</span> <span class="tok-ty">string</span>[]): <span class="tok-ty">Promise</span>&lt;<span class="tok-ty">void</span>&gt;
+<span class="tok-fn">disconnectFromNSQD</span>(address: <span class="tok-ty">string</span>): <span class="tok-ty">Promise</span>&lt;<span class="tok-ty">void</span>&gt;
+
+<span class="tok-fn">connectToNSQLookupd</span>(address: <span class="tok-ty">string</span>): <span class="tok-ty">Promise</span>&lt;<span class="tok-ty">void</span>&gt;
+<span class="tok-fn">connectToNSQLookupds</span>(addresses: <span class="tok-kw">readonly</span> <span class="tok-ty">string</span>[]): <span class="tok-ty">Promise</span>&lt;<span class="tok-ty">void</span>&gt;
+<span class="tok-fn">disconnectFromNSQLookupd</span>(address: <span class="tok-ty">string</span>): <span class="tok-ty">void</span></code></pre>
+            <p>
+              Direct <code>nsqd</code> connections automatically reconnect on unexpected drops until
+              <code>disconnectFromNSQD()</code> or <code>stop()</code>. <code>nsqlookupd</code> addresses accept
+              <code>host:port</code> or full HTTP/HTTPS URLs (preserving custom paths) and poll with jittered intervals.
+            </p>
+          </article>
+
+          <article class="api-entry" id="consumer-flow" data-api-entry>
+            <h3><a href="#consumer-flow">Flow Control, Lifecycle &amp; Stats</a></h3>
+            <pre class="api-sig"><code><span class="tok-fn">pause</span>(): <span class="tok-ty">void</span>
+<span class="tok-fn">unpause</span>(): <span class="tok-ty">void</span>
+<span class="tok-fn">isPaused</span>(): <span class="tok-ty">boolean</span>
+<span class="tok-fn">isStarved</span>(): <span class="tok-ty">boolean</span>
+<span class="tok-fn">changeMaxInFlight</span>(maxInFlight: <span class="tok-ty">number</span>): <span class="tok-ty">void</span>
+<span class="tok-fn">reconnect</span>(): <span class="tok-ty">Promise</span>&lt;<span class="tok-ty">void</span>&gt;
+<span class="tok-fn">stop</span>(options?: { signal?: <span class="tok-ty">AbortSignal</span> }): <span class="tok-ty">Promise</span>&lt;<span class="tok-ty">void</span>&gt;
+<span class="tok-fn">closed</span>(): <span class="tok-ty">Promise</span>&lt;<span class="tok-ty">void</span>&gt;
+<span class="tok-fn">stats</span>(): { messagesReceived: <span class="tok-ty">number</span>; messagesFinished: <span class="tok-ty">number</span>; messagesRequeued: <span class="tok-ty">number</span>; connections: <span class="tok-ty">number</span> }
+<span class="tok-fn">inspect</span>(): <a class="tok-link" href="#snapshot-types">ConsumerSnapshot</a>
+[Symbol.asyncDispose](): <span class="tok-ty">Promise</span>&lt;<span class="tok-ty">void</span>&gt;</code></pre>
+            <p>
+              <code>stop()</code> sends <code>CLS</code> to every connected <code>nsqd</code>, waits for in-flight
+              handlers and async <code>onDiscard</code> callbacks to drain (bounded by <code>options.signal</code>),
+              and closes all sockets. <code>reconnect()</code> rolls active connections one by one onto fresh TLS/AUTH
+              handshakes for zero-restart certificate rotation. <code>closed()</code> resolves once shutdown finishes.
+            </p>
+          </article>
+
+          <details class="api-example" data-api-entry>
+            <summary>Example: Concurrent <code>Consumer</code> with DLQ <code>onDiscard</code> &amp; graceful <code>SIGTERM</code> drain</summary>
+            <div class="code-block">
+              <span class="copy copy-floating">
+                <button type="button" class="copy-button" command="--copy" commandfor="ex-consumer" aria-label="Copy Consumer example">
+                  <svg class="icon-copy" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" /><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" /></svg>
+                  <svg class="icon-check" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg>
+                  <svg class="icon-error" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12" /></svg>
+                </button>
+                <span class="tip" role="status"></span>
+              </span>
+              <pre><code id="ex-consumer"><span class="tok-kw">import</span> { Consumer, RequeueError } <span class="tok-kw">from</span> <span class="tok-str">'nsqjs'</span>;
+
+<span class="tok-kw">const</span> consumer = <span class="tok-kw">new</span> <span class="tok-ty">Consumer</span>(<span class="tok-str">'orders'</span>, <span class="tok-str">'billing'</span>, {
+  maxInFlight: <span class="tok-num">40</span>,
+  maxAttempts: <span class="tok-num">5</span>,
+  snappy: <span class="tok-lit">true</span>,
+  backoffStrategy: <span class="tok-str">'full-jitter'</span>,
+  hooks: {
+    onHandlerError: (err, msg) =&gt; console.<span class="tok-fn">warn</span>(msg.id, err.message),
+    onDiscard: <span class="tok-kw">async</span> (msg) =&gt; <span class="tok-kw">await</span> <span class="tok-fn">publishToDlq</span>(msg.body),
+    onError: (err) =&gt; console.<span class="tok-fn">error</span>(err),
+  },
+});
+
+consumer.<span class="tok-fn">handle</span>(
+  <span class="tok-kw">async</span> (msg, { signal }) =&gt; {
+    <span class="tok-kw">const</span> order = msg.<span class="tok-fn">json</span>&lt;{ id: <span class="tok-ty">string</span> }&gt;();
+    <span class="tok-kw">try</span> {
+      <span class="tok-kw">await</span> <span class="tok-fn">chargeOrder</span>(order.id, { signal });
+    } <span class="tok-kw">catch</span> (err) {
+      <span class="tok-kw">throw new</span> <span class="tok-ty">RequeueError</span>(<span class="tok-str">'rate limited'</span>, { delayMs: <span class="tok-num">5_000</span>, backoff: <span class="tok-lit">false</span>, cause: err });
+    }
+  },
+  { concurrency: <span class="tok-num">20</span>, autoTouch: <span class="tok-lit">true</span> },
+);
+
+process.<span class="tok-fn">once</span>(<span class="tok-str">'SIGTERM'</span>, () =&gt; {
+  <span class="tok-kw">void</span> consumer.<span class="tok-fn">stop</span>({ signal: AbortSignal.<span class="tok-fn">timeout</span>(<span class="tok-num">8_000</span>) });
+});
+
+<span class="tok-kw">await</span> consumer.<span class="tok-fn">connectToNSQLookupd</span>(<span class="tok-str">'127.0.0.1:4161'</span>);
+<span class="tok-kw">await</span> consumer.<span class="tok-fn">closed</span>();</code></pre>
+            </div>
+          </details>
+        </section>
+
+        <!-- Message & RequeueError -->
+        <section id="message" class="api-section" data-api-section>
+          <h2><code>Message&lt;DefaultJson = unknown&gt;</code> &amp; <code>RequeueError</code></h2>
+
+          <article class="api-entry" id="message-props" data-api-entry>
+            <h3><a href="#message-props"><code>Message</code> Properties &amp; Decoding</a></h3>
+            <pre class="api-sig"><code><span class="tok-kw">readonly</span> id: <span class="tok-ty">string</span>          <span class="tok-cm">// 16-byte ASCII message ID</span>
+<span class="tok-kw">readonly</span> body: <span class="tok-ty">Uint8Array</span>    <span class="tok-cm">// zero-copy raw bytes</span>
+<span class="tok-kw">readonly</span> timestamp: <span class="tok-ty">bigint</span>   <span class="tok-cm">// nanosecond Unix epoch (decoded lazily)</span>
+<span class="tok-kw">readonly</span> attempts: <span class="tok-ty">number</span>    <span class="tok-cm">// 1-indexed delivery attempt count</span>
+<span class="tok-kw">readonly</span> nsqdAddress: <span class="tok-ty">string</span>
+
+<span class="tok-fn">text</span>(): <span class="tok-ty">string</span>
+<span class="tok-fn">json</span>&lt;S <span class="tok-kw">extends</span> <a class="tok-link" href="#topic-types">StandardSchemaV1</a>&gt;(schema: S): <span class="tok-ty">StandardSchemaOutput</span>&lt;S&gt;
+<span class="tok-fn">json</span>&lt;T&gt;(validator: <a class="tok-link" href="#topic-types">JsonValidator</a>&lt;T&gt;): T
+<span class="tok-fn">json</span>&lt;T = DefaultJson&gt;(): T</code></pre>
+            <p>
+              <code>text()</code> and <code>json()</code> decode lazily. Invalid JSON or schema validation failures
+              throw <code>NSQError('ERR_NSQ_DECODE')</code> with <code>msg.id</code>, <code>nsqdAddress</code>, and
+              the original error as <code>cause</code>.
+            </p>
+          </article>
+
+          <article class="api-entry" id="message-responses" data-api-entry>
+            <h3><a href="#message-responses"><code>Message</code> Responses &amp; Timeouts</a></h3>
+            <pre class="api-sig"><code><span class="tok-fn">finish</span>(): <span class="tok-ty">Promise</span>&lt;<span class="tok-ty">void</span>&gt;
+<span class="tok-fn">requeue</span>(delayMs?: <span class="tok-ty">number</span>): <span class="tok-ty">Promise</span>&lt;<span class="tok-ty">void</span>&gt;
+<span class="tok-fn">requeueWithoutBackoff</span>(delayMs?: <span class="tok-ty">number</span>): <span class="tok-ty">Promise</span>&lt;<span class="tok-ty">void</span>&gt;
+<span class="tok-fn">touch</span>(): <span class="tok-ty">Promise</span>&lt;<span class="tok-ty">void</span>&gt;
+<span class="tok-fn">timeUntilTimeout</span>(hard?: <span class="tok-ty">boolean</span>): <span class="tok-ty">number</span>
+<span class="tok-fn">isTimedOut</span>(): <span class="tok-ty">boolean</span>
+<span class="tok-fn">disableAutoResponse</span>(): <span class="tok-ty">void</span>
+<span class="tok-fn">isAutoResponseDisabled</span>(): <span class="tok-ty">boolean</span>
+<span class="tok-fn">hasResponded</span>(): <span class="tok-ty">boolean</span></code></pre>
+            <p>
+              <code>finish()</code>, <code>requeue()</code>, and <code>requeueWithoutBackoff()</code> are idempotent
+              after the first response. Call <code>disableAutoResponse()</code> inside <code>consumer.handle()</code> to
+              take manual ownership of responding.
+            </p>
+          </article>
+
+          <article class="api-entry" id="requeue-error" data-api-entry>
+            <h3><a href="#requeue-error"><code>new RequeueError(message, options?)</code></a></h3>
+            <pre class="api-sig"><code><span class="tok-kw">new</span> <span class="tok-ty">RequeueError</span>(
+  message: <span class="tok-ty">string</span>,
+  options?: { delayMs?: <span class="tok-ty">number</span>; backoff?: <span class="tok-ty">boolean</span>; cause?: <span class="tok-ty">unknown</span> },
+)</code></pre>
+            <p>
+              Throw inside <code>consumer.handle()</code> to customize the requeue delay or disable consumer backoff
+              (<code>backoff: false</code>) for expected retryable failures.
+            </p>
+          </article>
+
+          <details class="api-example" data-api-entry>
+            <summary>Example: Manual <code>Message</code> response control &amp; timeout extension</summary>
+            <div class="code-block">
+              <span class="copy copy-floating">
+                <button type="button" class="copy-button" command="--copy" commandfor="ex-message" aria-label="Copy Message example">
+                  <svg class="icon-copy" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" /><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" /></svg>
+                  <svg class="icon-check" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg>
+                  <svg class="icon-error" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12" /></svg>
+                </button>
+                <span class="tip" role="status"></span>
+              </span>
+              <pre><code id="ex-message">consumer.<span class="tok-fn">handle</span>(<span class="tok-kw">async</span> (msg) =&gt; {
+  msg.<span class="tok-fn">disableAutoResponse</span>();
+
+  <span class="tok-kw">for</span> (<span class="tok-kw">const</span> chunk <span class="tok-kw">of</span> <span class="tok-fn">splitWork</span>(msg.<span class="tok-fn">text</span>())) {
+    <span class="tok-kw">if</span> (msg.<span class="tok-fn">timeUntilTimeout</span>() &lt; <span class="tok-num">10_000</span>) {
+      <span class="tok-kw">await</span> msg.<span class="tok-fn">touch</span>();
+    }
+    <span class="tok-kw">await</span> <span class="tok-fn">processChunk</span>(chunk);
+  }
+
+  <span class="tok-kw">if</span> (msg.<span class="tok-fn">isTimedOut</span>()) {
+    <span class="tok-kw">await</span> msg.<span class="tok-fn">requeueWithoutBackoff</span>(<span class="tok-num">5_000</span>);
+    <span class="tok-kw">return</span>;
+  }
+  <span class="tok-kw">await</span> msg.<span class="tok-fn">finish</span>();
+});</code></pre>
+            </div>
+          </details>
+        </section>
+
+        <!-- Producer -->
+        <section id="producer" class="api-section" data-api-section>
+          <h2><code>Producer</code></h2>
+          <p class="api-lead">
+            1:1 <code>nsqd</code> publisher with lazy connect, automatic reconnect on drop, microtask write-corking for
+            pipelined calls, outbound <code>maxMsgSize</code> pre-checks, and <code>AsyncDisposable</code> cleanup.
+          </p>
+
+          <article class="api-entry" id="producer-constructor" data-api-entry>
+            <h3><a href="#producer-constructor"><code>new Producer(address, config?, options?)</code></a></h3>
+            <pre class="api-sig"><code><span class="tok-kw">new</span> <span class="tok-ty">Producer</span>(
+  address: <span class="tok-ty">string</span>,
+  config?: <a class="tok-link" href="#producer-config">ProducerConfig</a>,
+  options?: <a class="tok-link" href="#producer-config">ProducerOptions</a>,
+)</code></pre>
+            <p>
+              Validates <code>address</code> (<code>host:port</code> or <code>[ipv6]:port</code>) and
+              <code>config</code> immediately (throwing <a href="#error-classes"><code>NSQError('ERR_NSQ_VALIDATION')</code></a>
+              or <a href="#error-classes"><code>NSQConfigError</code></a>).
+            </p>
+          </article>
+
+          <article class="api-entry" id="producer-config" data-api-entry>
+            <h3><a href="#producer-config"><code>ProducerConfig</code>, <code>ProducerOptions</code>, <code>ProducerHooks</code> &amp; <code>BodyInput</code></a></h3>
+            <pre class="api-sig"><code><span class="tok-kw">type</span> <span class="tok-ty">BodyInput</span> = <span class="tok-ty">Uint8Array</span> | <span class="tok-ty">string</span> | <span class="tok-ty">ArrayBuffer</span>;
+
+<span class="tok-kw">interface</span> <span class="tok-ty">ProducerHooks</span> {
+  onConnected?: (address: <span class="tok-ty">string</span>) =&gt; <span class="tok-ty">void</span>;
+  onDisconnected?: (address: <span class="tok-ty">string</span>) =&gt; <span class="tok-ty">void</span>;
+  onError?: (err: <span class="tok-ty">Error</span>) =&gt; <span class="tok-ty">void</span>;
+}
+
+<span class="tok-kw">interface</span> <span class="tok-ty">ProducerConfig</span> <span class="tok-kw">extends</span> <a class="tok-link" href="#config-types">ProducerConfigInput</a> {
+  hooks?: <a class="tok-link" href="#producer-config">ProducerHooks</a>;
+}
+
+<span class="tok-kw">interface</span> <span class="tok-ty">ProducerOptions</span> {
+  transport?: <a class="tok-link" href="#transport-interfaces">Transport</a>;
+  hooks?: <a class="tok-link" href="#producer-config">ProducerHooks</a>;
+}</code></pre>
+            <p>
+              <code>ProducerConfig</code> extends <a href="#config-types"><code>ProducerConfigInput</code></a>
+              (timeouts, heartbeats, TLS, compression, auth, <code>maxMsgSize</code>, logging). Pass
+              <code>options.transport</code> to inject a mock or custom
+              <a href="#transport-interfaces"><code>Transport</code></a>.
+            </p>
+          </article>
+
+          <article class="api-entry" id="producer-methods" data-api-entry>
+            <h3><a href="#producer-methods">Publishing &amp; Lifecycle Methods</a></h3>
+            <pre class="api-sig"><code><span class="tok-fn">ping</span>(): <span class="tok-ty">Promise</span>&lt;<span class="tok-ty">void</span>&gt;
+<span class="tok-fn">reconnect</span>(): <span class="tok-ty">Promise</span>&lt;<span class="tok-ty">void</span>&gt;
+<span class="tok-fn">publish</span>(topic: <span class="tok-ty">string</span>, body: <a class="tok-link" href="#producer-config">BodyInput</a>): <span class="tok-ty">Promise</span>&lt;<span class="tok-ty">void</span>&gt;
+<span class="tok-fn">publishMulti</span>(topic: <span class="tok-ty">string</span>, bodies: <span class="tok-kw">readonly</span> <a class="tok-link" href="#producer-config">BodyInput</a>[]): <span class="tok-ty">Promise</span>&lt;<span class="tok-ty">void</span>&gt;
+<span class="tok-fn">publishDeferred</span>(topic: <span class="tok-ty">string</span>, deferMs: <span class="tok-ty">number</span>, body: <a class="tok-link" href="#producer-config">BodyInput</a>): <span class="tok-ty">Promise</span>&lt;<span class="tok-ty">void</span>&gt;
+
+<span class="tok-fn">publishJson</span>&lt;Input&gt;(topic: <a class="tok-link" href="#topic-types">TopicDefinition</a>&lt;Input, <span class="tok-ty">unknown</span>&gt; | <span class="tok-ty">string</span>, value: Input): <span class="tok-ty">Promise</span>&lt;<span class="tok-ty">void</span>&gt;
+<span class="tok-fn">publishMultiJson</span>&lt;Input&gt;(topic: <a class="tok-link" href="#topic-types">TopicDefinition</a>&lt;Input, <span class="tok-ty">unknown</span>&gt; | <span class="tok-ty">string</span>, values: <span class="tok-kw">readonly</span> Input[]): <span class="tok-ty">Promise</span>&lt;<span class="tok-ty">void</span>&gt;
+<span class="tok-fn">publishDeferredJson</span>&lt;Input&gt;(topic: <a class="tok-link" href="#topic-types">TopicDefinition</a>&lt;Input, <span class="tok-ty">unknown</span>&gt; | <span class="tok-ty">string</span>, deferMs: <span class="tok-ty">number</span>, value: Input): <span class="tok-ty">Promise</span>&lt;<span class="tok-ty">void</span>&gt;
+
+<span class="tok-fn">flush</span>(options?: { signal?: <span class="tok-ty">AbortSignal</span> }): <span class="tok-ty">Promise</span>&lt;<span class="tok-ty">void</span>&gt;
+<span class="tok-fn">stop</span>(options?: { drain?: <span class="tok-ty">boolean</span>; signal?: <span class="tok-ty">AbortSignal</span> }): <span class="tok-ty">Promise</span>&lt;<span class="tok-ty">void</span>&gt;
+<span class="tok-fn">inspect</span>(): <a class="tok-link" href="#snapshot-types">ProducerSnapshot</a>
+[Symbol.asyncDispose](): <span class="tok-ty">Promise</span>&lt;<span class="tok-ty">void</span>&gt;</code></pre>
+            <p>
+              All publish methods validate topic name, non-negative <code>deferMs</code>, and <code>maxMsgSize</code>
+              before opening a socket. <code>reconnect()</code> opens a fresh connection (invoking dynamic
+              <code>tls</code> and <code>authSecret</code> providers) and drains the previous socket without dropping
+              in-flight publishes (preserving the existing socket if rotation fails). Pass <code>{ drain: true }</code>
+              to <code>stop()</code> to stop accepting new publishes and wait for in-flight pipelined publishes to
+              settle before closing.
+            </p>
+          </article>
+
+          <details class="api-example" data-api-entry>
+            <summary>Example: Pipelined <code>Producer</code> with TLS, rotating <code>authSecret</code> &amp; graceful drain</summary>
+            <div class="code-block">
+              <span class="copy copy-floating">
+                <button type="button" class="copy-button" command="--copy" commandfor="ex-producer" aria-label="Copy Producer example">
+                  <svg class="icon-copy" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" /><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" /></svg>
+                  <svg class="icon-check" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg>
+                  <svg class="icon-error" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12" /></svg>
+                </button>
+                <span class="tip" role="status"></span>
+              </span>
+              <pre><code id="ex-producer"><span class="tok-kw">import</span> { readFile } <span class="tok-kw">from</span> <span class="tok-str">'node:fs/promises'</span>;
+<span class="tok-kw">import</span> { Producer } <span class="tok-kw">from</span> <span class="tok-str">'nsqjs'</span>;
+
+<span class="tok-kw">await using</span> producer = <span class="tok-kw">new</span> <span class="tok-ty">Producer</span>(<span class="tok-str">'nsqd.internal:4150'</span>, {
+  tls: { servername: <span class="tok-str">'nsqd.internal'</span> },
+  snappy: <span class="tok-lit">true</span>,
+  authSecret: <span class="tok-kw">async</span> () =&gt; (<span class="tok-kw">await</span> <span class="tok-fn">readFile</span>(<span class="tok-str">'/run/secrets/nsq_token'</span>, <span class="tok-str">'utf8'</span>)).<span class="tok-fn">trim</span>(),
+});
+
+<span class="tok-kw">await</span> producer.<span class="tok-fn">publishJson</span>(<span class="tok-str">'orders'</span>, { id: <span class="tok-str">'ord_1'</span> });
+<span class="tok-kw">await</span> producer.<span class="tok-fn">publishMultiJson</span>(<span class="tok-str">'orders'</span>, [{ id: <span class="tok-str">'ord_2'</span> }, { id: <span class="tok-str">'ord_3'</span> }]);
+<span class="tok-kw">await</span> producer.<span class="tok-fn">publishDeferredJson</span>(<span class="tok-str">'orders'</span>, <span class="tok-num">30_000</span>, { id: <span class="tok-str">'ord_later'</span> });
+
+<span class="tok-cm">// Concurrent calls pipeline and microtask-cork into a single TCP write</span>
+<span class="tok-kw">await</span> Promise.<span class="tok-fn">all</span>(batch.<span class="tok-fn">map</span>((item) =&gt; producer.<span class="tok-fn">publishJson</span>(<span class="tok-str">'orders'</span>, item)));
+<span class="tok-kw">await</span> producer.<span class="tok-fn">stop</span>({ drain: <span class="tok-lit">true</span>, signal: AbortSignal.<span class="tok-fn">timeout</span>(<span class="tok-num">5_000</span>) });</code></pre>
+            </div>
+          </details>
+        </section>
+
+        <!-- ProducerPool -->
+        <section id="producer-pool" class="api-section" data-api-section>
+          <h2><code>ProducerPool</code></h2>
+          <article class="api-entry" id="producer-pool-api" data-api-entry>
+            <h3><a href="#producer-pool-api"><code>new ProducerPool(targets, config?, options?)</code></a></h3>
+            <pre class="api-sig"><code><span class="tok-kw">new</span> <span class="tok-ty">ProducerPool</span>(
+  targets: <span class="tok-kw">readonly</span> (<span class="tok-ty">string</span> | <a class="tok-link" href="#producer">Producer</a>)[],
+  config?: <a class="tok-link" href="#producer-config">ProducerConfig</a>,
+  options?: <a class="tok-link" href="#producer-pool-options">ProducerPoolOptions</a>,
+)
+<span class="tok-ty">ProducerPool</span>.<span class="tok-fn">fromProducers</span>(
+  producers: <span class="tok-kw">readonly</span> <a class="tok-link" href="#producer">Producer</a>[],
+  options?: { maxAttempts?: <span class="tok-ty">number</span>; unhealthyCooldownMs?: <span class="tok-ty">number</span> },
+): <span class="tok-ty">ProducerPool</span></code></pre>
+            <p>
+              Exposes the same publishing and lifecycle surface as <a href="#producer-methods"><code>Producer</code></a>
+              (<code>ping({ all? })</code>, <code>reconnect()</code>, <code>publish</code>, <code>publishJson</code>,
+              <code>publishMulti</code>, <code>publishMultiJson</code>, <code>publishDeferred</code>,
+              <code>publishDeferredJson</code>, <code>flush</code>, <code>stop</code>, <code>inspect()</code> returning
+              <a href="#snapshot-types"><code>ProducerPoolSnapshot</code></a>, <code>[Symbol.asyncDispose]</code>)
+              with round-robin balancing and automatic unbiased failover. <code>ping()</code> succeeds if at least one
+              node is reachable (marking unreachable nodes in cooldown), or pass <code>ping({ all: true })</code> to
+              require every node. <code>reconnect()</code> rolls member producers sequentially so healthy peers stay
+              online during zero-restart cert rotation. Exhausting all attempts throws
+              <a href="#error-classes"><code>NSQPoolError('ERR_NSQ_POOL_EXHAUSTED')</code></a> with every per-node
+              error in <code>err.errors</code>.
+            </p>
+          </article>
+
+          <article class="api-entry" id="producer-pool-options" data-api-entry>
+            <h3><a href="#producer-pool-options"><code>ProducerPoolOptions</code></a></h3>
+            <pre class="api-sig"><code><span class="tok-kw">interface</span> <span class="tok-ty">ProducerPoolOptions</span> <span class="tok-kw">extends</span> <a class="tok-link" href="#producer-config">ProducerOptions</a> {
+  maxAttempts?: <span class="tok-ty">number</span>;          <span class="tok-cm">// default: 3 (0 = try every producer in pool)</span>
+  unhealthyCooldownMs?: <span class="tok-ty">number</span>;  <span class="tok-cm">// default: 1_000 (0 = disable cooldown)</span>
+}</code></pre>
+            <p>
+              Nodes that fail a publish or connect enter cooldown for <code>unhealthyCooldownMs</code> so healthy peers
+              are tried first without serial <code>dialTimeout</code> stalls or failover skew. Validation errors fail
+              fast without retrying other nodes.
+            </p>
+          </article>
+
+          <details class="api-example" data-api-entry>
+            <summary>Example: Multi-node <code>ProducerPool</code> with cooldown &amp; failover inspection</summary>
+            <div class="code-block">
+              <span class="copy copy-floating">
+                <button type="button" class="copy-button" command="--copy" commandfor="ex-pool" aria-label="Copy ProducerPool example">
+                  <svg class="icon-copy" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" /><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" /></svg>
+                  <svg class="icon-check" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg>
+                  <svg class="icon-error" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12" /></svg>
+                </button>
+                <span class="tip" role="status"></span>
+              </span>
+              <pre><code id="ex-pool"><span class="tok-kw">import</span> { ProducerPool, isNSQError } <span class="tok-kw">from</span> <span class="tok-str">'nsqjs'</span>;
+
+<span class="tok-kw">await using</span> pool = <span class="tok-kw">new</span> <span class="tok-ty">ProducerPool</span>(
+  [<span class="tok-str">'10.0.0.1:4150'</span>, <span class="tok-str">'10.0.0.2:4150'</span>, <span class="tok-str">'10.0.0.3:4150'</span>],
+  { snappy: <span class="tok-lit">true</span>, dialTimeout: <span class="tok-num">1_000</span> },
+  { maxAttempts: <span class="tok-num">3</span>, unhealthyCooldownMs: <span class="tok-num">2_000</span> },
+);
+
+<span class="tok-kw">try</span> {
+  <span class="tok-kw">await</span> pool.<span class="tok-fn">publishJson</span>(<span class="tok-str">'orders'</span>, { id: <span class="tok-str">'ord_99'</span> });
+} <span class="tok-kw">catch</span> (err) {
+  <span class="tok-kw">if</span> (<span class="tok-fn">isNSQError</span>(err, <span class="tok-str">'ERR_NSQ_POOL_EXHAUSTED'</span>)) {
+    console.<span class="tok-fn">error</span>(<span class="tok-str">'All nodes failed:'</span>, err.errors.<span class="tok-fn">map</span>((e) =&gt; e.message));
+  }
+}</code></pre>
+            </div>
+          </details>
+        </section>
+
+        <!-- Typed Topics & Schemas -->
+        <section id="topics" class="api-section" data-api-section>
+          <h2>Typed Topics &amp; Standard Schema v1</h2>
+          <article class="api-entry" id="define-topic" data-api-entry>
+            <h3><a href="#define-topic"><code>defineTopic(name, schema)</code> &amp; <code>isTopicDefinition(value)</code></a></h3>
+            <pre class="api-sig"><code><span class="tok-fn">defineTopic</span>&lt;S <span class="tok-kw">extends</span> <a class="tok-link" href="#topic-types">StandardSchemaV1</a>&gt;(
+  name: <span class="tok-ty">string</span>,
+  schema: S,
+): <a class="tok-link" href="#topic-types">TopicDefinition</a>&lt;<span class="tok-ty">StandardSchemaInput</span>&lt;S&gt;, <span class="tok-ty">StandardSchemaOutput</span>&lt;S&gt;&gt;
+
+<span class="tok-fn">defineTopic</span>&lt;T&gt;(name: <span class="tok-ty">string</span>, validator: <a class="tok-link" href="#topic-types">JsonValidator</a>&lt;T&gt;): <a class="tok-link" href="#topic-types">TopicDefinition</a>&lt;T, T&gt;
+<span class="tok-fn">isTopicDefinition</span>(value: <span class="tok-ty">unknown</span>): value <span class="tok-kw">is</span> <a class="tok-link" href="#topic-types">TopicDefinition</a></code></pre>
+            <p>
+              Binds a validated NSQ topic name to any synchronous
+              <a href="https://standardschema.dev/" target="_blank" rel="noopener noreferrer">Standard Schema v1</a>
+              validator (Zod 3.24+/4.x, Valibot, ArkType, TypeBox, Effect Schema) or custom validator function. Pass the
+              frozen <a href="#topic-types"><code>TopicDefinition</code></a> to
+              <a href="#producer-methods"><code>Producer.publishJson()</code></a>,
+              <a href="#producer-pool-api"><code>ProducerPool.publishJson()</code></a>, and
+              <a href="#consumer-constructor"><code>new Consumer(topic, channel)</code></a> for end-to-end compile-time
+              and runtime validation.
+            </p>
+          </article>
+
+          <article class="api-entry" id="topic-types" data-api-entry>
+            <h3><a href="#topic-types"><code>TopicDefinition</code>, <code>StandardSchemaV1</code> &amp; <code>JsonValidator</code></a></h3>
+            <pre class="api-sig"><code><span class="tok-kw">type</span> <span class="tok-ty">JsonValidator</span>&lt;T&gt; = (data: <span class="tok-ty">unknown</span>) =&gt; T;
+<span class="tok-kw">type</span> <span class="tok-ty">JsonSchema</span>&lt;Input = <span class="tok-ty">unknown</span>, Output = Input&gt; = <a class="tok-link" href="#topic-types">StandardSchemaV1</a>&lt;Input, Output&gt; | <a class="tok-link" href="#topic-types">JsonValidator</a>&lt;Output&gt;;
+
+<span class="tok-kw">interface</span> <span class="tok-ty">TopicDefinition</span>&lt;Input = <span class="tok-ty">unknown</span>, Output = Input&gt; {
+  <span class="tok-kw">readonly</span> name: <span class="tok-ty">string</span>;
+  <span class="tok-kw">readonly</span> schema: <span class="tok-ty">JsonSchema</span>&lt;Input, Output&gt;;
+}
+
+<span class="tok-kw">interface</span> <span class="tok-ty">StandardSchemaV1</span>&lt;Input = <span class="tok-ty">unknown</span>, Output = Input&gt; {
+  <span class="tok-kw">readonly</span> <span class="tok-str">'~standard'</span>: {
+    <span class="tok-kw">readonly</span> version: <span class="tok-num">1</span>;
+    <span class="tok-kw">readonly</span> vendor: <span class="tok-ty">string</span>;
+    <span class="tok-kw">readonly</span> validate: (value: <span class="tok-ty">unknown</span>) =&gt; <span class="tok-ty">StandardSchemaResult</span>&lt;Output&gt; | <span class="tok-ty">Promise</span>&lt;<span class="tok-ty">StandardSchemaResult</span>&lt;Output&gt;&gt;;
+    <span class="tok-kw">readonly</span> types?: { <span class="tok-kw">readonly</span> input: Input; <span class="tok-kw">readonly</span> output: Output };
+  };
+}</code></pre>
+            <p>
+              Async Standard Schema validators are rejected with <code>ERR_NSQ_VALIDATION</code> /
+              <code>ERR_NSQ_DECODE</code> because <code>msg.json()</code> and <code>publishJson()</code> validate
+              synchronously.
+            </p>
+          </article>
+
+          <details class="api-example" data-api-entry>
+            <summary>Example: Sharing a typed topic across <code>Producer</code> and <code>Consumer</code></summary>
+            <div class="code-block">
+              <span class="copy copy-floating">
+                <button type="button" class="copy-button" command="--copy" commandfor="ex-topic" aria-label="Copy defineTopic example">
+                  <svg class="icon-copy" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" /><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" /></svg>
+                  <svg class="icon-check" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg>
+                  <svg class="icon-error" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12" /></svg>
+                </button>
+                <span class="tip" role="status"></span>
+              </span>
+              <pre><code id="ex-topic"><span class="tok-kw">import</span> { Consumer, Producer, defineTopic } <span class="tok-kw">from</span> <span class="tok-str">'nsqjs'</span>;
+<span class="tok-kw">import</span> { z } <span class="tok-kw">from</span> <span class="tok-str">'zod'</span>;
+
+<span class="tok-cm">// Standard Schema v1 (Zod, Valibot, ArkType)</span>
+<span class="tok-kw">export const</span> OrderCreated = <span class="tok-fn">defineTopic</span>(
+  <span class="tok-str">'orders.created'</span>,
+  z.<span class="tok-fn">object</span>({ orderId: z.<span class="tok-fn">string</span>(), amountCents: z.<span class="tok-fn">number</span>().<span class="tok-fn">int</span>().<span class="tok-fn">positive</span>() }),
+);
+
+<span class="tok-cm">// Or a zero-dependency custom validator function</span>
+<span class="tok-kw">export const</span> Heartbeat = <span class="tok-fn">defineTopic</span>(<span class="tok-str">'service.ping'</span>, (raw): { ts: <span class="tok-ty">number</span> } =&gt; {
+  <span class="tok-kw">if</span> (<span class="tok-kw">typeof</span> raw !== <span class="tok-str">'object'</span> || raw === <span class="tok-lit">null</span> || <span class="tok-kw">typeof</span> (raw <span class="tok-kw">as</span> { ts?: <span class="tok-ty">unknown</span> }).ts !== <span class="tok-str">'number'</span>) {
+    <span class="tok-kw">throw new</span> <span class="tok-ty">Error</span>(<span class="tok-str">'expected { ts: number }'</span>);
+  }
+  <span class="tok-kw">return</span> raw <span class="tok-kw">as</span> { ts: <span class="tok-ty">number</span> };
+});
+
+<span class="tok-kw">await</span> producer.<span class="tok-fn">publishJson</span>(OrderCreated, { orderId: <span class="tok-str">'ord_1'</span>, amountCents: <span class="tok-num">2_500</span> });
+
+<span class="tok-kw">const</span> consumer = <span class="tok-kw">new</span> <span class="tok-ty">Consumer</span>(OrderCreated, <span class="tok-str">'billing'</span>);
+consumer.<span class="tok-fn">handle</span>(<span class="tok-kw">async</span> (msg) =&gt; {
+  <span class="tok-kw">const</span> { orderId, amountCents } = msg.<span class="tok-fn">json</span>(); <span class="tok-cm">// validated &amp; inferred</span>
+  console.<span class="tok-fn">log</span>(orderId, amountCents);
+});</code></pre>
+            </div>
+          </details>
+        </section>
+
+        <!-- Config & Backoff -->
+        <section id="config" class="api-section" data-api-section>
+          <h2>Configuration &amp; Backoff Strategies</h2>
+          <p class="api-lead">
+            See the full filterable options table on the
+            <a href="index.html#configuration">Configuration Reference</a> section of the homepage.
+          </p>
+
+          <article class="api-entry" id="config-types" data-api-entry>
+            <h3><a href="#config-types"><code>ProducerConfigInput</code>, <code>ConsumerConfigInput</code>, <code>TlsOptions</code> &amp; <code>Logger</code></a></h3>
+            <pre class="api-sig"><code><span class="tok-kw">type</span> <span class="tok-ty">AuthSecretProvider</span> = <span class="tok-ty">string</span> | (() =&gt; <span class="tok-ty">string</span> | <span class="tok-ty">Promise</span>&lt;<span class="tok-ty">string</span>&gt;);
+<span class="tok-kw">type</span> <span class="tok-ty">TlsOptionsProvider</span> = () =&gt; <span class="tok-ty">TlsOptions</span> | <span class="tok-ty">Promise</span>&lt;<span class="tok-ty">TlsOptions</span>&gt;;
+<span class="tok-kw">type</span> <span class="tok-ty">TlsConfigOption</span> = <span class="tok-ty">boolean</span> | <span class="tok-ty">TlsOptions</span> | <span class="tok-ty">TlsOptionsProvider</span>;
+<span class="tok-kw">type</span> <span class="tok-ty">LogLevel</span> = <span class="tok-str">'debug'</span> | <span class="tok-str">'info'</span> | <span class="tok-str">'warn'</span> | <span class="tok-str">'error'</span> | <span class="tok-str">'silent'</span>;
+<span class="tok-kw">type</span> <span class="tok-ty">DeflateLevel</span> = <span class="tok-num">1</span> | <span class="tok-num">2</span> | <span class="tok-num">3</span> | <span class="tok-num">4</span> | <span class="tok-num">5</span> | <span class="tok-num">6</span> | <span class="tok-num">7</span> | <span class="tok-num">8</span> | <span class="tok-num">9</span>;
+<span class="tok-kw">type</span> <span class="tok-ty">RdyRedistributionStrategy</span> = <span class="tok-str">'adaptive'</span> | <span class="tok-str">'even'</span>;
+
+<span class="tok-kw">interface</span> <span class="tok-ty">TlsOptions</span> {
+  ca?: <span class="tok-ty">string</span> | <span class="tok-ty">Uint8Array</span> | <span class="tok-ty">Array</span>&lt;<span class="tok-ty">string</span> | <span class="tok-ty">Uint8Array</span>&gt;;
+  cert?: <span class="tok-ty">string</span> | <span class="tok-ty">Uint8Array</span> | <span class="tok-ty">Array</span>&lt;<span class="tok-ty">string</span> | <span class="tok-ty">Uint8Array</span>&gt;;
+  key?: <span class="tok-ty">string</span> | <span class="tok-ty">Uint8Array</span> | <span class="tok-ty">Array</span>&lt;<span class="tok-ty">string</span> | <span class="tok-ty">Uint8Array</span>&gt;;
+  passphrase?: <span class="tok-ty">string</span>;
+  servername?: <span class="tok-ty">string</span>;
+  rejectUnauthorized?: <span class="tok-ty">boolean</span>;         <span class="tok-cm">// default: true</span>
+  minVersion?: <span class="tok-str">'TLSv1.2'</span> | <span class="tok-str">'TLSv1.3'</span>;  <span class="tok-cm">// default: 'TLSv1.2'</span>
+  maxVersion?: <span class="tok-str">'TLSv1.2'</span> | <span class="tok-str">'TLSv1.3'</span>;
+}
+
+<span class="tok-kw">interface</span> <span class="tok-ty">Logger</span> {
+  <span class="tok-fn">debug</span>(message: <span class="tok-ty">string</span>, meta?: <span class="tok-ty">Record</span>&lt;<span class="tok-ty">string</span>, <span class="tok-ty">unknown</span>&gt;): <span class="tok-ty">void</span>;
+  <span class="tok-fn">info</span>(message: <span class="tok-ty">string</span>, meta?: <span class="tok-ty">Record</span>&lt;<span class="tok-ty">string</span>, <span class="tok-ty">unknown</span>&gt;): <span class="tok-ty">void</span>;
+  <span class="tok-fn">warn</span>(message: <span class="tok-ty">string</span>, meta?: <span class="tok-ty">Record</span>&lt;<span class="tok-ty">string</span>, <span class="tok-ty">unknown</span>&gt;): <span class="tok-ty">void</span>;
+  <span class="tok-fn">error</span>(message: <span class="tok-ty">string</span>, meta?: <span class="tok-ty">Record</span>&lt;<span class="tok-ty">string</span>, <span class="tok-ty">unknown</span>&gt;): <span class="tok-ty">void</span>;
+}
+
+<span class="tok-kw">interface</span> <span class="tok-ty">ProducerConfigInput</span> {
+  dialTimeout?: <span class="tok-ty">number</span>;          <span class="tok-cm">// default: 1_000</span>
+  readTimeout?: <span class="tok-ty">number</span>;          <span class="tok-cm">// default: 60_000</span>
+  writeTimeout?: <span class="tok-ty">number</span>;         <span class="tok-cm">// default: 1_000</span>
+  heartbeatInterval?: <span class="tok-ty">number</span>;    <span class="tok-cm">// default: 30_000 (-1 disables)</span>
+  tls?: <a class="tok-link" href="#config-types">TlsConfigOption</a>;         <span class="tok-cm">// default: false</span>
+  snappy?: <span class="tok-ty">boolean</span>;              <span class="tok-cm">// default: false</span>
+  deflate?: <span class="tok-ty">boolean</span>;             <span class="tok-cm">// default: false</span>
+  deflateLevel?: <span class="tok-ty">DeflateLevel</span>;   <span class="tok-cm">// default: 6</span>
+  outputBufferSize?: <span class="tok-ty">number</span>;     <span class="tok-cm">// default: 16_384</span>
+  outputBufferTimeout?: <span class="tok-ty">number</span>;  <span class="tok-cm">// default: 250</span>
+  maxMsgSize?: <span class="tok-ty">number</span>;           <span class="tok-cm">// default: 16_777_216</span>
+  authSecret?: <span class="tok-ty">AuthSecretProvider</span>;
+  clientId?: <span class="tok-ty">string</span>;
+  hostname?: <span class="tok-ty">string</span>;
+  userAgent?: <span class="tok-ty">string</span>;
+  logLevel?: <span class="tok-ty">LogLevel</span>;           <span class="tok-cm">// default: 'warn'</span>
+  logger?: <a class="tok-link" href="#config-types">Logger</a>;
+}
+
+<span class="tok-kw">interface</span> <span class="tok-ty">ConsumerConfigInput</span> <span class="tok-kw">extends</span> <a class="tok-link" href="#config-types">ProducerConfigInput</a> {
+  maxInFlight?: <span class="tok-ty">number</span>;                       <span class="tok-cm">// default: 1</span>
+  rdyRedistribution?: <span class="tok-ty">RdyRedistributionStrategy</span>; <span class="tok-cm">// default: 'adaptive'</span>
+  maxAttempts?: <span class="tok-ty">number</span>;                       <span class="tok-cm">// default: 5 (0 = unlimited)</span>
+  msgTimeout?: <span class="tok-ty">number</span>;                        <span class="tok-cm">// default: 0 (server default, or &gt;= 1_000)</span>
+  lookupdPollInterval?: <span class="tok-ty">number</span>;               <span class="tok-cm">// default: 60_000</span>
+  lookupdPollJitter?: <span class="tok-ty">number</span>;                 <span class="tok-cm">// default: 0.3</span>
+  requireHttpsLookupdAuth?: <span class="tok-ty">boolean</span>;          <span class="tok-cm">// default: false</span>
+  defaultRequeueDelay?: <span class="tok-ty">number</span>;               <span class="tok-cm">// default: 90_000</span>
+  maxRequeueDelay?: <span class="tok-ty">number</span>;                   <span class="tok-cm">// default: 900_000</span>
+  backoffStrategy?: <span class="tok-str">'exponential'</span> | <span class="tok-str">'full-jitter'</span> | <a class="tok-link" href="#backoff-strategies">BackoffStrategy</a>;
+  backoffMultiplier?: <span class="tok-ty">number</span>;                 <span class="tok-cm">// default: 1_000</span>
+  maxBackoffDuration?: <span class="tok-ty">number</span>;                <span class="tok-cm">// default: 120_000</span>
+  lowRdyIdleTimeout?: <span class="tok-ty">number</span>;                 <span class="tok-cm">// default: 10_000</span>
+  lowRdyTimeout?: <span class="tok-ty">number</span>;                     <span class="tok-cm">// default: 30_000</span>
+  rdyRedistributeInterval?: <span class="tok-ty">number</span>;           <span class="tok-cm">// default: 5_000</span>
+  sampleRate?: <span class="tok-ty">number</span>;                        <span class="tok-cm">// default: 0 (1..99 enables)</span>
+}
+
+<span class="tok-kw">type</span> <span class="tok-ty">NSQConfigInput</span> = <a class="tok-link" href="#config-types">ConsumerConfigInput</a>;</code></pre>
+            <p>
+              All fields are validated upfront (throwing <a href="#error-classes"><code>NSQConfigError</code></a> with
+              <code>err.field</code> set to the offending option name).
+            </p>
+          </article>
+
+          <article class="api-entry" id="config-helpers" data-api-entry>
+            <h3><a href="#config-helpers"><code>resolveConfig()</code>, <code>validateConfig()</code> &amp; <code>createConsoleLogger()</code></a></h3>
+            <pre class="api-sig"><code><span class="tok-fn">resolveConfig</span>(input?: <a class="tok-link" href="#config-types">NSQConfigInput</a>): <span class="tok-ty">NSQConfig</span>
+<span class="tok-fn">validateConfig</span>(cfg: <span class="tok-ty">NSQConfig</span>): <span class="tok-ty">void</span>
+<span class="tok-fn">createConsoleLogger</span>(level: <a class="tok-link" href="#config-types">LogLevel</a>): <a class="tok-link" href="#config-types">Logger</a></code></pre>
+            <p>
+              <code>resolveConfig()</code> fills <code>go-nsq</code> defaults, auto-scales <code>heartbeatInterval</code>
+              and <code>defaultRequeueDelay</code> when bounds are lowered, validates all constraints, marks
+              <code>authSecret</code> non-enumerable, and freezes the returned object.
+            </p>
+          </article>
+
+          <article class="api-entry" id="backoff-strategies" data-api-entry>
+            <h3><a href="#backoff-strategies"><code>ExponentialStrategy</code> &amp; <code>FullJitterStrategy</code></a></h3>
+            <pre class="api-sig"><code><span class="tok-kw">interface</span> <span class="tok-ty">BackoffStrategy</span> {
+  <span class="tok-fn">calculate</span>(attempt: <span class="tok-ty">number</span>): <span class="tok-ty">number</span>;
+  <span class="tok-kw">readonly</span> maxLevel?: <span class="tok-ty">number</span>;
+}
+
+<span class="tok-kw">new</span> <span class="tok-ty">ExponentialStrategy</span>(options?: { backoffMultiplier?: <span class="tok-ty">number</span>; maxBackoffDuration?: <span class="tok-ty">number</span> })
+<span class="tok-kw">new</span> <span class="tok-ty">FullJitterStrategy</span>(options?: { backoffMultiplier?: <span class="tok-ty">number</span>; maxBackoffDuration?: <span class="tok-ty">number</span>; random?: () =&gt; <span class="tok-ty">number</span> })</code></pre>
+            <p>
+              Pass <code>'exponential'</code> or <code>'full-jitter'</code> strings in config to automatically inherit
+              <code>backoffMultiplier</code> and <code>maxBackoffDuration</code>, or supply a custom
+              <code>BackoffStrategy</code>. Both built-in strategies expose an analytical <code>maxLevel</code> ceiling.
+            </p>
+          </article>
+
+          <details class="api-example" data-api-entry>
+            <summary>Example: Zero-restart mTLS cert rotation &amp; custom <code>BackoffStrategy</code></summary>
+            <div class="code-block">
+              <span class="copy copy-floating">
+                <button type="button" class="copy-button" command="--copy" commandfor="ex-config" aria-label="Copy Config and Backoff example">
+                  <svg class="icon-copy" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" /><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" /></svg>
+                  <svg class="icon-check" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg>
+                  <svg class="icon-error" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12" /></svg>
+                </button>
+                <span class="tip" role="status"></span>
+              </span>
+              <pre><code id="ex-config"><span class="tok-kw">import</span> { readFile } <span class="tok-kw">from</span> <span class="tok-str">'node:fs/promises'</span>;
+<span class="tok-kw">import</span> { Consumer, <span class="tok-kw">type</span> BackoffStrategy } <span class="tok-kw">from</span> <span class="tok-str">'nsqjs'</span>;
+
+<span class="tok-kw">const</span> linearBackoff: <span class="tok-ty">BackoffStrategy</span> = {
+  maxLevel: <span class="tok-num">10</span>,
+  <span class="tok-fn">calculate</span>(attempt) {
+    <span class="tok-kw">return</span> Math.<span class="tok-fn">min</span>(attempt * <span class="tok-num">2_000</span>, <span class="tok-num">20_000</span>);
+  },
+};
+
+<span class="tok-kw">const</span> consumer = <span class="tok-kw">new</span> <span class="tok-ty">Consumer</span>(<span class="tok-str">'payments'</span>, <span class="tok-str">'ledger'</span>, {
+  maxInFlight: <span class="tok-num">25</span>,
+  backoffStrategy: linearBackoff,
+  tls: <span class="tok-kw">async</span> () =&gt; ({
+    ca: <span class="tok-kw">await</span> <span class="tok-fn">readFile</span>(<span class="tok-str">'/certs/ca.pem'</span>),
+    cert: <span class="tok-kw">await</span> <span class="tok-fn">readFile</span>(<span class="tok-str">'/certs/client.pem'</span>),
+    key: <span class="tok-kw">await</span> <span class="tok-fn">readFile</span>(<span class="tok-str">'/certs/client.key'</span>),
+    minVersion: <span class="tok-str">'TLSv1.3'</span>,
+  }),
+  requireHttpsLookupdAuth: <span class="tok-lit">true</span>,
+});
+
+<span class="tok-cm">// Roll active sockets one by one onto newly rotated certs without restarting</span>
+process.<span class="tok-fn">on</span>(<span class="tok-str">'SIGHUP'</span>, () =&gt; <span class="tok-kw">void</span> consumer.<span class="tok-fn">reconnect</span>());</code></pre>
+            </div>
+          </details>
+        </section>
+
+        <!-- Errors -->
+        <section id="errors" class="api-section" data-api-section>
+          <h2>Errors &amp; Type Guards</h2>
+
+          <article class="api-entry" id="error-classes" data-api-entry>
+            <h3><a href="#error-classes">Error Hierarchy &amp; <code>isNSQError(err, code?)</code></a></h3>
+            <pre class="api-sig"><code><span class="tok-kw">type</span> <span class="tok-ty">NSQErrorCode</span> =
+  | <span class="tok-str">'ERR_NSQ_CONFIG'</span>         <span class="tok-cm">// NSQConfigError  { field?: string }</span>
+  | <span class="tok-str">'ERR_NSQ_VALIDATION'</span>     <span class="tok-cm">// NSQError</span>
+  | <span class="tok-str">'ERR_NSQ_PROTOCOL'</span>       <span class="tok-cm">// NSQProtocolError { nsqCode: string; isFatal: boolean }</span>
+  | <span class="tok-str">'ERR_NSQ_AUTH'</span>           <span class="tok-cm">// NSQError</span>
+  | <span class="tok-str">'ERR_NSQ_TLS'</span>            <span class="tok-cm">// NSQError</span>
+  | <span class="tok-str">'ERR_NSQ_TIMEOUT'</span>        <span class="tok-cm">// NSQTimeoutError { phase: TimeoutPhase; timeoutMs: number }</span>
+  | <span class="tok-str">'ERR_NSQ_CLOSED'</span>         <span class="tok-cm">// NSQError</span>
+  | <span class="tok-str">'ERR_NSQ_LOOKUPD'</span>        <span class="tok-cm">// NSQError</span>
+  | <span class="tok-str">'ERR_NSQ_DECODE'</span>         <span class="tok-cm">// NSQError</span>
+  | <span class="tok-str">'ERR_NSQ_POOL_EXHAUSTED'</span> <span class="tok-cm">// NSQPoolError    { errors: readonly Error[] }</span>
+
+<span class="tok-fn">isNSQError</span>(err: <span class="tok-ty">unknown</span>, code?: <span class="tok-ty">NSQErrorCode</span>): <span class="tok-ty">boolean</span></code></pre>
+            <p>
+              All client errors extend <code>NSQError</code> with <code>code</code>, optional <code>address</code>,
+              <code>retryable</code>, and <code>cause</code>. Calling <code>isNSQError(err, 'ERR_NSQ_TIMEOUT')</code>,
+              <code>'ERR_NSQ_CONFIG'</code>, or <code>'ERR_NSQ_POOL_EXHAUSTED'</code> narrows TypeScript directly to the
+              matching subclass.
+            </p>
+          </article>
+
+          <details class="api-example" data-api-entry>
+            <summary>Example: Type-narrowing with <code>isNSQError()</code> &amp; <code>NSQProtocolError</code></summary>
+            <div class="code-block">
+              <span class="copy copy-floating">
+                <button type="button" class="copy-button" command="--copy" commandfor="ex-errors" aria-label="Copy Errors example">
+                  <svg class="icon-copy" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" /><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" /></svg>
+                  <svg class="icon-check" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg>
+                  <svg class="icon-error" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12" /></svg>
+                </button>
+                <span class="tip" role="status"></span>
+              </span>
+              <pre><code id="ex-errors"><span class="tok-kw">import</span> { NSQProtocolError, isNSQError } <span class="tok-kw">from</span> <span class="tok-str">'nsqjs'</span>;
+
+<span class="tok-kw">try</span> {
+  <span class="tok-kw">await</span> producer.<span class="tok-fn">publish</span>(<span class="tok-str">'orders'</span>, payload);
+} <span class="tok-kw">catch</span> (err) {
+  <span class="tok-kw">if</span> (<span class="tok-fn">isNSQError</span>(err, <span class="tok-str">'ERR_NSQ_TIMEOUT'</span>)) {
+    console.<span class="tok-fn">warn</span>(<span class="tok-str">`Timed out in ${err.phase} after ${err.timeoutMs}ms`</span>, err.address);
+  } <span class="tok-kw">else if</span> (err <span class="tok-kw">instanceof</span> <span class="tok-ty">NSQProtocolError</span>) {
+    console.<span class="tok-fn">error</span>(<span class="tok-str">`nsqd error ${err.nsqCode} (fatal=${err.isFatal})`</span>);
+  } <span class="tok-kw">else if</span> (<span class="tok-fn">isNSQError</span>(err) &amp;&amp; err.retryable) {
+    console.<span class="tok-fn">warn</span>(<span class="tok-str">`Retryable ${err.code}: ${err.message}`</span>);
+  }
+}</code></pre>
+            </div>
+          </details>
+        </section>
+
+        <!-- Observability -->
+        <section id="observability" class="api-section" data-api-section>
+          <h2>Inspection &amp; Diagnostics</h2>
+
+          <article class="api-entry" id="inspect-all" data-api-entry>
+            <h3><a href="#inspect-all"><code>inspectAll()</code>, <code>enableSignalInspection()</code> &amp; <code>INSPECT_GLOBAL_SYMBOL</code></a></h3>
+            <pre class="api-sig"><code><span class="tok-fn">inspectAll</span>(): <a class="tok-link" href="#snapshot-types">ProcessInspectionSnapshot</a>
+
+<span class="tok-fn">enableSignalInspection</span>(options?: {
+  signal?: <span class="tok-str">'SIGUSR2'</span> | <span class="tok-str">'SIGUSR1'</span> | <span class="tok-str">'SIGHUP'</span> | <span class="tok-ty">string</span>;
+  write?: (chunk: <span class="tok-ty">string</span>) =&gt; <span class="tok-ty">void</span>;
+}): () =&gt; <span class="tok-ty">void</span>
+
+<span class="tok-kw">const</span> INSPECT_GLOBAL_SYMBOL = Symbol.<span class="tok-fn">for</span>(<span class="tok-str">'nsqjs.inspect'</span>);</code></pre>
+            <p>
+              Tracks live instances via <code>WeakRef</code> (zero memory leaks) and returns JSON-serializable snapshots
+              with <code>authSecret</code> and URL credentials redacted. Also accessible from an attached V8 inspector
+              via <code>globalThis[Symbol.for('nsqjs.inspect')]()</code>.
+            </p>
+          </article>
+
+          <article class="api-entry" id="snapshot-types" data-api-entry>
+            <h3><a href="#snapshot-types">Snapshot Types (<code>ConsumerSnapshot</code>, <code>ProducerSnapshot</code>, <code>ConnectionSnapshot</code>)</a></h3>
+            <pre class="api-sig"><code><span class="tok-kw">interface</span> <span class="tok-ty">ProcessInspectionSnapshot</span> {
+  <span class="tok-kw">readonly</span> timestamp: <span class="tok-ty">number</span>;
+  <span class="tok-kw">readonly</span> consumers: <span class="tok-kw">readonly</span> <a class="tok-link" href="#snapshot-types">ConsumerSnapshot</a>[];
+  <span class="tok-kw">readonly</span> producers: <span class="tok-kw">readonly</span> <a class="tok-link" href="#snapshot-types">ProducerSnapshot</a>[];
+}
+
+<span class="tok-kw">interface</span> <span class="tok-ty">ConnectionSnapshot</span> {
+  <span class="tok-kw">readonly</span> address: <span class="tok-ty">string</span>;
+  <span class="tok-kw">readonly</span> phase: <span class="tok-str">'init'</span> | <span class="tok-str">'handshake'</span> | <span class="tok-str">'ready'</span> | <span class="tok-str">'closing'</span> | <span class="tok-str">'closed'</span>;
+  <span class="tok-kw">readonly</span> rdyCount: <span class="tok-ty">number</span>;
+  <span class="tok-kw">readonly</span> lastRdyCount: <span class="tok-ty">number</span>;
+  <span class="tok-kw">readonly</span> messagesInFlight: <span class="tok-ty">number</span>;
+  <span class="tok-kw">readonly</span> pendingCommands: <span class="tok-ty">number</span>;
+  <span class="tok-kw">readonly</span> isStarved: <span class="tok-ty">boolean</span>;
+  <span class="tok-kw">readonly</span> tls: <span class="tok-ty">boolean</span>;
+  <span class="tok-kw">readonly</span> compression: <span class="tok-str">'none'</span> | <span class="tok-str">'snappy'</span> | <span class="tok-str">'deflate'</span>;
+  <span class="tok-kw">readonly</span> serverVersion?: <span class="tok-ty">string</span>;
+  <span class="tok-kw">readonly</span> lastRdyAt: <span class="tok-ty">number</span>;
+  <span class="tok-kw">readonly</span> lastMsgAt: <span class="tok-ty">number</span>;
+}
+
+<span class="tok-kw">interface</span> <span class="tok-ty">ConsumerSnapshot</span> {
+  <span class="tok-kw">readonly</span> topic: <span class="tok-ty">string</span>;
+  <span class="tok-kw">readonly</span> channel: <span class="tok-ty">string</span>;
+  <span class="tok-kw">readonly</span> maxInFlight: <span class="tok-ty">number</span>;
+  <span class="tok-kw">readonly</span> paused: <span class="tok-ty">boolean</span>;
+  <span class="tok-kw">readonly</span> inBackoff: <span class="tok-ty">boolean</span>;
+  <span class="tok-kw">readonly</span> backoffAttempt: <span class="tok-ty">number</span>;
+  <span class="tok-kw">readonly</span> activeHandlers: <span class="tok-ty">number</span>;
+  <span class="tok-kw">readonly</span> queuedMessages: <span class="tok-ty">number</span>;
+  <span class="tok-kw">readonly</span> stopped: <span class="tok-ty">boolean</span>;
+  <span class="tok-kw">readonly</span> lookupdUrls: <span class="tok-kw">readonly</span> <span class="tok-ty">string</span>[];
+  <span class="tok-kw">readonly</span> directNsqds: <span class="tok-kw">readonly</span> <span class="tok-ty">string</span>[];
+  <span class="tok-kw">readonly</span> stats: <span class="tok-ty">ConsumerStats</span>;
+  <span class="tok-kw">readonly</span> connections: <span class="tok-kw">readonly</span> <a class="tok-link" href="#snapshot-types">ConnectionSnapshot</a>[];
+}
+
+<span class="tok-kw">type</span> <span class="tok-ty">ProducerSnapshot</span> =
+  | { <span class="tok-kw">readonly</span> address: <span class="tok-ty">string</span>; <span class="tok-kw">readonly</span> connected: <span class="tok-lit">true</span>; <span class="tok-kw">readonly</span> connecting: <span class="tok-lit">false</span>; <span class="tok-kw">readonly</span> stopped: <span class="tok-ty">boolean</span>; <span class="tok-kw">readonly</span> connection: <a class="tok-link" href="#snapshot-types">ConnectionSnapshot</a> }
+  | { <span class="tok-kw">readonly</span> address: <span class="tok-ty">string</span>; <span class="tok-kw">readonly</span> connected: <span class="tok-lit">false</span>; <span class="tok-kw">readonly</span> connecting: <span class="tok-ty">boolean</span>; <span class="tok-kw">readonly</span> stopped: <span class="tok-ty">boolean</span>; <span class="tok-kw">readonly</span> connection: <a class="tok-link" href="#snapshot-types">ConnectionSnapshot</a> | <span class="tok-lit">null</span> };
+
+<span class="tok-kw">interface</span> <span class="tok-ty">ProducerPoolSnapshot</span> {
+  <span class="tok-kw">readonly</span> maxAttempts: <span class="tok-ty">number</span>;
+  <span class="tok-kw">readonly</span> producers: <span class="tok-kw">readonly</span> <a class="tok-link" href="#snapshot-types">ProducerSnapshot</a>[];
+}</code></pre>
+            <p>
+              <code>ProducerSnapshot</code> is a discriminated union on <code>connected</code>: when
+              <code>snap.connected === true</code>, <code>snap.connection</code> is narrowed to non-null
+              <code>ConnectionSnapshot</code>.
+            </p>
+          </article>
+
+          <article class="api-entry" id="diagnostic-channels" data-api-entry>
+            <h3><a href="#diagnostic-channels"><code>subscribeDiagnostics()</code> &amp; <code>DIAGNOSTIC_CHANNELS</code></a></h3>
+            <pre class="api-sig"><code><span class="tok-fn">subscribeDiagnostics</span>(subscribers: {
+  onPublish?: <span class="tok-ty">TracingChannelHandlers</span>&lt;<span class="tok-ty">PublishTraceContext</span>&gt;;
+  onConsume?: <span class="tok-ty">TracingChannelHandlers</span>&lt;<span class="tok-ty">ConsumeTraceContext</span>&gt;;
+  onConn?: (event: <span class="tok-ty">ConnDiagnosticEvent</span>) =&gt; <span class="tok-ty">void</span>;
+  onBackoff?: (event: <span class="tok-ty">BackoffDiagnosticEvent</span>) =&gt; <span class="tok-ty">void</span>;
+}): () =&gt; <span class="tok-ty">void</span>
+
+<span class="tok-kw">const</span> DIAGNOSTIC_CHANNELS = {
+  PUBLISH: <span class="tok-str">'nsqjs:publish'</span>,  <span class="tok-cm">// tracingChannel&lt;PublishTraceContext&gt;</span>
+  CONSUME: <span class="tok-str">'nsqjs:consume'</span>,  <span class="tok-cm">// tracingChannel&lt;ConsumeTraceContext&gt;</span>
+  CONN:    <span class="tok-str">'nsqjs:conn'</span>,     <span class="tok-cm">// channel&lt;ConnDiagnosticEvent&gt;</span>
+  BACKOFF: <span class="tok-str">'nsqjs:backoff'</span>,  <span class="tok-cm">// channel&lt;BackoffDiagnosticEvent&gt;</span>
+} <span class="tok-kw">as const</span>;</code></pre>
+            <p>
+              Zero-overhead hooks via <code>node:diagnostics_channel</code> for OpenTelemetry, Sentry, and APM
+              instrumentation. Use <code>subscribeDiagnostics()</code> for full TypeScript inference and a single
+              idempotent cleanup function. Note: <code>asyncEnd(ctx)</code> fires on both success and failure — check
+              <code>if (!ctx.error)</code> when counting successes.
+            </p>
+          </article>
+
+          <details class="api-example" data-api-entry>
+            <summary>Example: Live <code>/readyz</code> inspection, <code>SIGUSR2</code> dumps &amp; tracing hooks</summary>
+            <div class="code-block">
+              <span class="copy copy-floating">
+                <button type="button" class="copy-button" command="--copy" commandfor="ex-obs" aria-label="Copy Observability example">
+                  <svg class="icon-copy" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" /><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" /></svg>
+                  <svg class="icon-check" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg>
+                  <svg class="icon-error" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12" /></svg>
+                </button>
+                <span class="tip" role="status"></span>
+              </span>
+              <pre><code id="ex-obs"><span class="tok-kw">import</span> { enableSignalInspection, inspectAll, subscribeDiagnostics } <span class="tok-kw">from</span> <span class="tok-str">'nsqjs'</span>;
+
+<span class="tok-cm">// Dump all live consumers &amp; producers to stderr on `kill -USR2 &lt;pid&gt;`</span>
+<span class="tok-kw">const</span> disableSignalDump = <span class="tok-fn">enableSignalInspection</span>();
+
+<span class="tok-cm">// Readiness probe checking active nsqd connections</span>
+<span class="tok-kw">function</span> <span class="tok-fn">isReady</span>(): <span class="tok-ty">boolean</span> {
+  <span class="tok-kw">const</span> snap = <span class="tok-fn">inspectAll</span>();
+  <span class="tok-kw">return</span> snap.consumers.<span class="tok-fn">every</span>((c) =&gt; !c.stopped &amp;&amp; c.connections.length &gt; <span class="tok-num">0</span>);
+}
+
+<span class="tok-cm">// Typed zero-overhead tracing &amp; connection subscribers</span>
+<span class="tok-kw">const</span> unsubscribe = <span class="tok-fn">subscribeDiagnostics</span>({
+  onConsume: {
+    <span class="tok-fn">asyncEnd</span>(ctx) {
+      <span class="tok-kw">if</span> (!ctx.error) metrics.<span class="tok-fn">inc</span>(<span class="tok-str">'nsq_consumed_ok'</span>, { topic: ctx.topic, channel: ctx.channel });
+    },
+  },
+  <span class="tok-fn">onConn</span>(ev) {
+    console.<span class="tok-fn">info</span>(<span class="tok-str">'nsq conn'</span>, ev.role, ev.event, ev.address);
+  },
+});</code></pre>
+            </div>
+          </details>
+        </section>
+
+        <!-- Testing -->
+        <section id="testing" class="api-section" data-api-section>
+          <h2>Testing Harness (<code>nsqjs/testing</code>)</h2>
+
+          <article class="api-entry" id="mock-nsqd" data-api-entry>
+            <h3><a href="#mock-nsqd"><code>MockNSQD</code></a></h3>
+            <pre class="api-sig"><code><span class="tok-kw">new</span> <span class="tok-ty">MockNSQD</span>(options?: { authSecret?: <span class="tok-ty">string</span>; maxRdyCount?: <span class="tok-ty">number</span>; msgTimeout?: <span class="tok-ty">number</span>; ... })
+
+mock.transport: <a class="tok-link" href="#transport-interfaces">Transport</a>
+mock.finishedIds: <span class="tok-kw">readonly</span> <span class="tok-ty">string</span>[]
+mock.requeued: <span class="tok-kw">readonly</span> { id: <span class="tok-ty">string</span>; delayMs: <span class="tok-ty">number</span> }[]
+mock.touchedIds: <span class="tok-kw">readonly</span> <span class="tok-ty">string</span>[]
+mock.<span class="tok-fn">published</span>(topic?: <span class="tok-ty">string</span>): <span class="tok-kw">readonly</span> <span class="tok-ty">PublishedMessage</span>[]
+mock.<span class="tok-fn">push</span>(topic: <span class="tok-ty">string</span>, body: <a class="tok-link" href="#producer-config">BodyInput</a>, options?): <span class="tok-ty">string</span>
+mock.<span class="tok-fn">failNextPublish</span>(nsqError?: <span class="tok-ty">string</span>): <span class="tok-ty">void</span>
+mock.<span class="tok-fn">failNextConnect</span>(err?: <span class="tok-ty">Error</span>): <span class="tok-ty">void</span>
+mock.<span class="tok-fn">dropConnections</span>(): <span class="tok-ty">void</span>
+mock.<span class="tok-fn">waitForFinished</span>(count: <span class="tok-ty">number</span>, timeoutMs?: <span class="tok-ty">number</span>): <span class="tok-ty">Promise</span>&lt;<span class="tok-ty">void</span>&gt;
+mock.<span class="tok-fn">waitForPublished</span>(count: <span class="tok-ty">number</span>, timeoutMs?: <span class="tok-ty">number</span>): <span class="tok-ty">Promise</span>&lt;<span class="tok-kw">readonly</span> <span class="tok-ty">PublishedMessage</span>[]&gt;
+mock.<span class="tok-fn">reset</span>(): <span class="tok-ty">void</span></code></pre>
+            <p>
+              In-memory NSQ V2 wire-protocol server supporting <code>IDENTIFY</code>, <code>AUTH</code>, TLS, Snappy,
+              Deflate, <code>PUB</code>/<code>MPUB</code>/<code>DPUB</code>, <code>SUB</code>, <code>RDY</code>,
+              <code>FIN</code>, <code>REQ</code>, <code>TOUCH</code>, and <code>CLS</code> without opening TCP ports.
+            </p>
+          </article>
+
+          <article class="api-entry" id="mock-lookupd" data-api-entry>
+            <h3><a href="#mock-lookupd"><code>MockLookupd</code></a></h3>
+            <pre class="api-sig"><code><span class="tok-kw">new</span> <span class="tok-ty">MockLookupd</span>(routes?: <span class="tok-ty">Record</span>&lt;<span class="tok-ty">string</span>, <span class="tok-kw">readonly</span> <span class="tok-ty">string</span>[]&gt;)
+
+lookupd.fetchImpl: <span class="tok-kw">typeof</span> fetch
+lookupd.<span class="tok-fn">addProducer</span>(topic: <span class="tok-ty">string</span>, address: <span class="tok-ty">string</span>): <span class="tok-ty">void</span>
+lookupd.<span class="tok-fn">removeProducer</span>(topic: <span class="tok-ty">string</span>, address: <span class="tok-ty">string</span>): <span class="tok-ty">void</span>
+lookupd.<span class="tok-fn">setProducers</span>(topic: <span class="tok-ty">string</span>, addresses: <span class="tok-kw">readonly</span> <span class="tok-ty">string</span>[]): <span class="tok-ty">void</span>
+lookupd.<span class="tok-fn">failNext</span>(status?: <span class="tok-ty">number</span>): <span class="tok-ty">void</span></code></pre>
+            <p>
+              In-memory <code>nsqlookupd</code> HTTP mock compatible with <code>Consumer</code>
+              (<code>{ fetchImpl: lookupd.fetchImpl }</code>) and <code>queryLookupd()</code>.
+            </p>
+          </article>
+
+          <details class="api-example" data-api-entry>
+            <summary>Example: Port-free unit test with <code>MockNSQD</code>, <code>MockLookupd</code> &amp; fault injection</summary>
+            <div class="code-block">
+              <span class="copy copy-floating">
+                <button type="button" class="copy-button" command="--copy" commandfor="ex-testing" aria-label="Copy testing example">
+                  <svg class="icon-copy" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" /><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" /></svg>
+                  <svg class="icon-check" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg>
+                  <svg class="icon-error" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12" /></svg>
+                </button>
+                <span class="tip" role="status"></span>
+              </span>
+              <pre><code id="ex-testing"><span class="tok-kw">import</span> assert <span class="tok-kw">from</span> <span class="tok-str">'node:assert/strict'</span>;
+<span class="tok-kw">import</span> { Consumer, Producer } <span class="tok-kw">from</span> <span class="tok-str">'nsqjs'</span>;
+<span class="tok-kw">import</span> { MockLookupd, MockNSQD } <span class="tok-kw">from</span> <span class="tok-str">'nsqjs/testing'</span>;
+
+<span class="tok-kw">const</span> mock = <span class="tok-kw">new</span> <span class="tok-ty">MockNSQD</span>({ authSecret: <span class="tok-str">'test-secret'</span> });
+<span class="tok-kw">const</span> lookupd = <span class="tok-kw">new</span> <span class="tok-ty">MockLookupd</span>({ orders: [<span class="tok-str">'127.0.0.1:4150'</span>] });
+
+<span class="tok-kw">await using</span> producer = <span class="tok-kw">new</span> <span class="tok-ty">Producer</span>(
+  <span class="tok-str">'127.0.0.1:4150'</span>,
+  { snappy: <span class="tok-lit">true</span>, authSecret: <span class="tok-str">'test-secret'</span> },
+  { transport: mock.transport },
+);
+<span class="tok-kw">await using</span> consumer = <span class="tok-kw">new</span> <span class="tok-ty">Consumer</span>(
+  <span class="tok-str">'orders'</span>,
+  <span class="tok-str">'billing'</span>,
+  { maxInFlight: <span class="tok-num">5</span>, snappy: <span class="tok-lit">true</span>, authSecret: <span class="tok-str">'test-secret'</span> },
+  { transport: mock.transport, fetchImpl: lookupd.fetchImpl },
+);
+
+<span class="tok-kw">const</span> seen: <span class="tok-ty">string</span>[] = [];
+consumer.<span class="tok-fn">handle</span>(<span class="tok-kw">async</span> (msg) =&gt; { seen.<span class="tok-fn">push</span>(msg.<span class="tok-fn">json</span>&lt;{ id: <span class="tok-ty">string</span> }&gt;().id); });
+
+<span class="tok-kw">await</span> consumer.<span class="tok-fn">connectToNSQLookupd</span>(<span class="tok-str">'127.0.0.1:4161'</span>);
+<span class="tok-kw">await</span> producer.<span class="tok-fn">publishJson</span>(<span class="tok-str">'orders'</span>, { id: <span class="tok-str">'ord_42'</span> });
+<span class="tok-kw">await</span> mock.<span class="tok-fn">waitForFinished</span>(<span class="tok-num">1</span>);
+
+assert.<span class="tok-fn">deepEqual</span>(seen, [<span class="tok-str">'ord_42'</span>]);</code></pre>
+            </div>
+          </details>
+        </section>
+
+        <!-- Utilities & Transport -->
+        <section id="utilities" class="api-section" data-api-section>
+          <h2>Lookupd, Validation &amp; Transport Utilities</h2>
+
+          <article class="api-entry" id="lookupd-helpers" data-api-entry>
+            <h3><a href="#lookupd-helpers"><code>queryLookupd()</code>, <code>queryLookupds()</code> &amp; <code>buildLookupUrl()</code></a></h3>
+            <pre class="api-sig"><code><span class="tok-fn">buildLookupUrl</span>(lookupdAddress: <span class="tok-ty">string</span>, topic: <span class="tok-ty">string</span>): <span class="tok-ty">string</span>
+<span class="tok-fn">queryLookupd</span>(lookupdAddress: <span class="tok-ty">string</span>, topic: <span class="tok-ty">string</span>, options?: <a class="tok-link" href="#lookupd-options">LookupdQueryOptions</a>): <span class="tok-ty">Promise</span>&lt;<span class="tok-ty">string</span>[]&gt;
+<span class="tok-fn">queryLookupds</span>(lookupdAddresses: <span class="tok-kw">readonly</span> <span class="tok-ty">string</span>[], topic: <span class="tok-ty">string</span>, options?: <a class="tok-link" href="#lookupd-options">LookupdQueryOptions</a>): <span class="tok-ty">Promise</span>&lt;<span class="tok-ty">string</span>[]&gt;</code></pre>
+            <p>
+              Query one or multiple <code>nsqlookupd</code> HTTP endpoints directly with redirect blocking, streaming
+              response size caps (1 MiB default), producer count caps (1_000 default), and multi-host deduplication.
+            </p>
+          </article>
+
+          <article class="api-entry" id="lookupd-options" data-api-entry>
+            <h3><a href="#lookupd-options"><code>LookupdQueryOptions</code></a></h3>
+            <pre class="api-sig"><code><span class="tok-kw">interface</span> <span class="tok-ty">LookupdQueryOptions</span> {
+  timeoutMs?: <span class="tok-ty">number</span>;
+  authSecret?: <a class="tok-link" href="#config-types">AuthSecretProvider</a>;
+  requireHttpsAuth?: <span class="tok-ty">boolean</span>;   <span class="tok-cm">// refuse Authorization header over plain http://</span>
+  maxResponseBytes?: <span class="tok-ty">number</span>;    <span class="tok-cm">// default: 1_048_576 (1 MiB)</span>
+  maxProducers?: <span class="tok-ty">number</span>;        <span class="tok-cm">// default: 1_000</span>
+  fetchImpl?: <span class="tok-kw">typeof</span> fetch;
+}</code></pre>
+          </article>
+
+          <article class="api-entry" id="transport-interfaces" data-api-entry>
+            <h3><a href="#transport-interfaces">Protocol Helpers &amp; <code>Transport</code> / <code>DuplexSocket</code> / <code>StreamCodec</code></a></h3>
+            <pre class="api-sig"><code><span class="tok-fn">isValidTopicName</span>(name: <span class="tok-ty">string</span>): <span class="tok-ty">boolean</span>
+<span class="tok-fn">isValidChannelName</span>(name: <span class="tok-ty">string</span>): <span class="tok-ty">boolean</span>
+<span class="tok-kw">const</span> FrameType: { readonly Response: <span class="tok-num">0</span>; readonly Error: <span class="tok-num">1</span>; readonly Message: <span class="tok-num">2</span> }
+<span class="tok-kw">const</span> MAGIC_V2: <span class="tok-ty">Uint8Array</span>
+<span class="tok-kw">const</span> nodeTransport: <a class="tok-link" href="#transport-interfaces">Transport</a>
+<span class="tok-kw">const</span> VERSION: <span class="tok-ty">string</span>
+
+<span class="tok-kw">interface</span> <span class="tok-ty">Transport</span> {
+  <span class="tok-fn">connect</span>(host: <span class="tok-ty">string</span>, port: <span class="tok-ty">number</span>, dialTimeoutMs: <span class="tok-ty">number</span>): <span class="tok-ty">Promise</span>&lt;<span class="tok-ty">DuplexSocket</span>&gt;;
+  <span class="tok-fn">createDeflateCodec</span>(level: <span class="tok-ty">number</span>): <span class="tok-ty">StreamCodec</span>;
+}
+
+<span class="tok-kw">interface</span> <span class="tok-ty">DuplexSocket</span> {
+  <span class="tok-fn">write</span>(data: <span class="tok-ty">Uint8Array</span>): <span class="tok-ty">Promise</span>&lt;<span class="tok-ty">void</span>&gt;;
+  <span class="tok-fn">cork</span>?(): <span class="tok-ty">void</span>;
+  <span class="tok-fn">uncork</span>?(): <span class="tok-ty">void</span>;
+  <span class="tok-fn">onData</span>(listener: (chunk: <span class="tok-ty">Uint8Array</span>) =&gt; <span class="tok-ty">void</span>): <span class="tok-ty">void</span>;
+  <span class="tok-fn">onError</span>(listener: (err: <span class="tok-ty">Error</span>) =&gt; <span class="tok-ty">void</span>): <span class="tok-ty">void</span>;
+  <span class="tok-fn">onClose</span>(listener: () =&gt; <span class="tok-ty">void</span>): <span class="tok-ty">void</span>;
+  <span class="tok-fn">upgradeTls</span>(options?: <a class="tok-link" href="#config-types">TlsOptions</a>, leftover?: <span class="tok-ty">Uint8Array</span>): <span class="tok-ty">Promise</span>&lt;<span class="tok-ty">void</span>&gt;;
+  <span class="tok-fn">close</span>(): <span class="tok-ty">void</span>;
+}
+
+<span class="tok-kw">interface</span> <span class="tok-ty">StreamCodec</span> {
+  <span class="tok-fn">compress</span>(data: <span class="tok-ty">Uint8Array</span>): <span class="tok-ty">void</span>;
+  <span class="tok-fn">decompress</span>(data: <span class="tok-ty">Uint8Array</span>): <span class="tok-ty">void</span>;
+  <span class="tok-fn">onCompressed</span>(listener: (wire: <span class="tok-ty">Uint8Array</span>) =&gt; <span class="tok-ty">void</span>): <span class="tok-ty">void</span>;
+  <span class="tok-fn">onDecompressed</span>(listener: (plain: <span class="tok-ty">Uint8Array</span>) =&gt; <span class="tok-ty">void</span>): <span class="tok-ty">void</span>;
+  <span class="tok-fn">onError</span>(listener: (err: <span class="tok-ty">Error</span>) =&gt; <span class="tok-ty">void</span>): <span class="tok-ty">void</span>;
+  <span class="tok-fn">destroy</span>(): <span class="tok-ty">void</span>;
+}</code></pre>
+            <p>
+              Implement <code>Transport</code>, <code>DuplexSocket</code>, and <code>StreamCodec</code> to plug in
+              custom sockets or test harnesses without touching Node networking APIs.
+            </p>
+          </article>
+
+          <details class="api-example" data-api-entry>
+            <summary>Example: Discovering producers with <code>queryLookupds()</code> &amp; validating topic names</summary>
+            <div class="code-block">
+              <span class="copy copy-floating">
+                <button type="button" class="copy-button" command="--copy" commandfor="ex-utils" aria-label="Copy Utilities example">
+                  <svg class="icon-copy" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" /><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" /></svg>
+                  <svg class="icon-check" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg>
+                  <svg class="icon-error" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12" /></svg>
+                </button>
+                <span class="tip" role="status"></span>
+              </span>
+              <pre><code id="ex-utils"><span class="tok-kw">import</span> { isValidTopicName, queryLookupds } <span class="tok-kw">from</span> <span class="tok-str">'nsqjs'</span>;
+
+<span class="tok-kw">const</span> topic = <span class="tok-str">'orders.created'</span>;
+<span class="tok-kw">if</span> (<span class="tok-fn">isValidTopicName</span>(topic)) {
+  <span class="tok-kw">const</span> nsqds = <span class="tok-kw">await</span> <span class="tok-fn">queryLookupds</span>(
+    [<span class="tok-str">'https://lookup-1.internal:4161'</span>, <span class="tok-str">'https://lookup-2.internal:4161'</span>],
+    topic,
+    { timeoutMs: <span class="tok-num">3_000</span>, authSecret: process.env.NSQ_SECRET, requireHttpsAuth: <span class="tok-lit">true</span> },
+  );
+  console.<span class="tok-fn">log</span>(<span class="tok-str">'Discovered nsqds:'</span>, nsqds);
+}</code></pre>
+            </div>
+          </details>
+        </section>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <div class="footer-meta">
+          <strong>nsqjs</strong>
+          <span>&middot;</span>
+          <span>MIT License</span>
+          <span>&middot;</span>
+          <span>Maintained by <a href="https://github.com/dudleycarr" target="_blank" rel="noopener noreferrer">Dudley Carr</a></span>
+        </div>
+        <nav class="footer-links" aria-label="Footer">
+          <a href="index.html">Home</a>
+          <a href="api.html" aria-current="page">API Docs</a>
+          <a href="https://github.com/dudleycarr/nsqjs" target="_blank" rel="noopener noreferrer">GitHub</a>
+          <a href="https://www.npmjs.com/package/nsqjs" target="_blank" rel="noopener noreferrer">npm</a>
+          <a href="https://github.com/dudleycarr/nsqjs/blob/main/CHANGELOG.md" target="_blank" rel="noopener noreferrer">Changelog</a>
+          <a href="https://github.com/dudleycarr/nsqjs/blob/main/UPGRADING.md" target="_blank" rel="noopener noreferrer">Upgrading</a>
+          <a href="https://github.com/dudleycarr/nsqjs/blob/main/SECURITY.md" target="_blank" rel="noopener noreferrer">Security</a>
+          <a href="https://github.com/dudleycarr/nsqjs/blob/main/llms.txt" target="_blank" rel="noopener noreferrer">llms.txt</a>
+        </nav>
+      </div>
+    </footer>
+  </body>
+</html>

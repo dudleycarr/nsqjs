@@ -1,0 +1,44 @@
+name: Bug Report
+description: Report a bug in nsqjs
+labels: ['bug']
+body:
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: A clear description of the bug and what you expected to happen.
+    validations:
+      required: true
+  - type: input
+    id: nsqjs_version
+    attributes:
+      label: nsqjs version
+      placeholder: '1.0.0'
+    validations:
+      required: true
+  - type: input
+    id: runtime
+    attributes:
+      label: JS runtime & version
+      placeholder: 'Node.js 24.x / Bun 1.2.x / Deno 2.x'
+    validations:
+      required: true
+  - type: input
+    id: nsqd_version
+    attributes:
+      label: nsqd / nsqlookupd version
+      placeholder: 'nsqd v1.3.0'
+  - type: textarea
+    id: repro
+    attributes:
+      label: Minimal reproduction
+      description: Code snippet or test (using `nsqjs/testing` `MockNSQD` if possible).
+      render: ts
+    validations:
+      required: true
+  - type: textarea
+    id: inspect
+    attributes:
+      label: Runtime inspection snapshot (optional)
+      description: Output of `JSON.stringify(inspectAll(), null, 2)` (never contains `authSecret`).
+      render: json
