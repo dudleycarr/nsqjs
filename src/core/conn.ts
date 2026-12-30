@@ -471,6 +471,13 @@ export class NSQConn {
     } catch (err) {
       throw this.#wrapIOError(toError(err));
     }
+    if (this.#closed) {
+      socket.close();
+      throw new NSQError('ERR_NSQ_CLOSED', `Connection closed (${this.address})`, {
+        address: this.address,
+        retryable: true,
+      });
+    }
     this.#socket = socket;
     this.#phase = 'handshake';
 
@@ -510,9 +517,14 @@ export class NSQConn {
               ),
             );
           }, handshakeTimeoutMs);
-          unrefTimer(handshakeTimer);
         }),
       ]);
+      if (this.#closed) {
+        throw new NSQError('ERR_NSQ_CLOSED', `Connection closed (${this.address})`, {
+          address: this.address,
+          retryable: true,
+        });
+      }
       this.#phase = 'ready';
       this.#connectedAt = Date.now();
       this.#connectedAtMono = monotonicNow();
@@ -689,10 +701,23 @@ export class NSQConn {
       // Resolve dynamic TLS options BEFORE draining unread bytes so any bytes that
       // arrive while an async cert provider resolves are preserved for upgradeTls().
       const tlsOpts = await resolveTlsOptions(this.#config.tls);
+      if (this.#closed) {
+        throw new NSQError('ERR_NSQ_CLOSED', `Connection closed (${this.address})`, {
+          address: this.address,
+          retryable: true,
+        });
+      }
       const leftover = this.#parser.drainUnread();
       await this.#socket!.upgradeTls(tlsOpts, leftover);
       const tlsResp = await this.#readHandshakeFrame();
       this.#assertOkFrame(tlsResp, 'TLS upgrade');
+    }
+
+    if (this.#closed) {
+      throw new NSQError('ERR_NSQ_CLOSED', `Connection closed (${this.address})`, {
+        address: this.address,
+        retryable: true,
+      });
     }
 
     if (this.#identifyResponse.snappy) {
@@ -745,6 +770,14 @@ export class NSQConn {
   }
 
   #readHandshakeFrame(): Promise<RawFrame> {
+    if (this.#closed) {
+      return Promise.reject(
+        new NSQError('ERR_NSQ_CLOSED', `Connection closed (${this.address})`, {
+          address: this.address,
+          retryable: true,
+        }),
+      );
+    }
     try {
       let heartbeats = 0;
       for (;;) {
@@ -1066,7 +1099,6 @@ export class NSQConn {
             this.#handleIOError(timeoutErr);
             reject(timeoutErr);
           }, timeoutMs);
-          unrefTimer(timer);
         }),
       ]);
     } finally {

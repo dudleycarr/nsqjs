@@ -188,15 +188,21 @@ export async function queryLookupd(
     headers.Authorization = `Bearer ${secret}`;
   }
 
+  const controller = new AbortController();
+  const timeoutTimer = setTimeout(() => {
+    controller.abort(new DOMException(`Timed out after ${timeoutMs}ms`, 'TimeoutError'));
+  }, timeoutMs);
+
   let response: Response;
   try {
     response = await fetchFn(url, {
       method: 'GET',
       headers,
       redirect: 'error',
-      signal: AbortSignal.timeout(timeoutMs),
+      signal: controller.signal,
     });
   } catch (err) {
+    clearTimeout(timeoutTimer);
     if (err instanceof Error && (err.name === 'TimeoutError' || err.name === 'AbortError')) {
       throw new NSQTimeoutError(
         'lookupd',
@@ -214,11 +220,13 @@ export async function queryLookupd(
   }
 
   if (response.status === 404) {
+    clearTimeout(timeoutTimer);
     await response.body?.cancel().catch(() => undefined);
     return [];
   }
 
   if (!response.ok) {
+    clearTimeout(timeoutTimer);
     await response.body?.cancel().catch(() => undefined);
     throw new NSQError(
       'ERR_NSQ_LOOKUPD',
@@ -243,6 +251,8 @@ export async function queryLookupd(
       );
     }
     throw err;
+  } finally {
+    clearTimeout(timeoutTimer);
   }
 
   let json: LookupdResponse;

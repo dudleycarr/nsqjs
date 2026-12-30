@@ -93,20 +93,22 @@ describe('Producer concurrency and lifecycle (go-nsq parity)', () => {
     await assert.rejects(() => p.publishDeferred('orders', 100, 'a'), /stopped/i);
   });
 
-  it('waits for an in-flight connect on stop() and closes the established socket', async () => {
-    let identifyingResolve!: () => void;
-    const identifying = new Promise<void>((r) => {
-      identifyingResolve = r;
+  it('waits for an in-flight dial on stop() and closes the established socket without leaking', async () => {
+    let dialStartedResolve!: () => void;
+    const dialStarted = new Promise<void>((r) => {
+      dialStartedResolve = r;
+    });
+    let releaseDial!: () => void;
+    const dialGate = new Promise<void>((r) => {
+      releaseDial = r;
     });
     let sock!: ControllableSocket;
 
     const transport: Transport = {
       async connect() {
-        sock = new ControllableSocket((_s, chunk) => {
-          if (dec.decode(chunk).startsWith('IDENTIFY\n')) {
-            identifyingResolve();
-          }
-        });
+        dialStartedResolve();
+        await dialGate;
+        sock = new ControllableSocket(() => {});
         return sock;
       },
       createDeflateCodec: createNodeDeflateCodec,
@@ -114,7 +116,7 @@ describe('Producer concurrency and lifecycle (go-nsq parity)', () => {
 
     const p = new Producer('127.0.0.1:4150', { logLevel: 'silent' }, { transport });
     const pingPromise = p.ping().catch(() => undefined);
-    await identifying;
+    await dialStarted;
 
     let stopFinished = false;
     const stopPromise = p.stop().then(() => {
@@ -122,10 +124,10 @@ describe('Producer concurrency and lifecycle (go-nsq parity)', () => {
     });
 
     await new Promise((r) => setTimeout(r, 25));
-    assert.equal(stopFinished, false, 'stop() must wait for in-flight connect to settle');
+    assert.equal(stopFinished, false, 'stop() must wait for in-flight dial to settle');
 
-    // Now server replies OK to IDENTIFY -> connect settles -> stop closes socket and finishes
-    sock.reply(FrameType.Response, 'OK');
+    // Now dial resolves -> NSQConn sees closed state -> closes socket immediately and stop finishes
+    releaseDial();
     await Promise.all([stopPromise, pingPromise]);
 
     assert.equal(stopFinished, true);
@@ -267,17 +269,18 @@ describe('ProducerPool (go-nsq parity)', () => {
         },
       );
 
-    {
-      await using pool = ProducerPool.fromProducers([
-        makeTracked('127.0.0.1:4150'),
-        makeTracked('127.0.0.1:4151'),
-        makeTracked('127.0.0.1:4152'),
-      ]);
-
+    const pool = ProducerPool.fromProducers([
+      makeTracked('127.0.0.1:4150'),
+      makeTracked('127.0.0.1:4151'),
+      makeTracked('127.0.0.1:4152'),
+    ]);
+    try {
       await pool.publish('orders', 'a');
       await pool.publish('orders', 'b');
       await pool.publish('orders', 'c');
       await pool.publish('orders', 'd');
+    } finally {
+      await pool[Symbol.asyncDispose]();
     }
 
     assert.deepEqual(hits, [
