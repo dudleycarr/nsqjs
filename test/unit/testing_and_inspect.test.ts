@@ -43,7 +43,7 @@ describe('nsqjs/testing mock harness', () => {
     );
     await badProducer.stop();
 
-    await using producer = new Producer(
+    const producer = new Producer(
       '127.0.0.1:4150',
       { tls: true, snappy: true, authSecret: 's3cr3t', logLevel: 'silent' },
       { transport: mock.transport },
@@ -52,43 +52,48 @@ describe('nsqjs/testing mock harness', () => {
     const received: string[] = [];
     let retriedOnce = false;
 
-    await using consumer = new Consumer(
+    const consumer = new Consumer(
       'orders',
       'billing',
       { maxInFlight: 10, tls: true, snappy: true, authSecret: 's3cr3t', logLevel: 'silent' },
       { transport: mock.transport, fetchImpl: lookupd.fetchImpl },
     );
 
-    consumer.handle(async (msg) => {
-      const body = msg.text();
-      if (body === 'retry-me' && !retriedOnce) {
-        retriedOnce = true;
-        await msg.touch();
-        throw new RequeueError('try again', { delayMs: 10, backoff: false });
-      }
-      received.push(body);
-    });
+    try {
+      consumer.handle(async (msg) => {
+        const body = msg.text();
+        if (body === 'retry-me' && !retriedOnce) {
+          retriedOnce = true;
+          await msg.touch();
+          throw new RequeueError('try again', { delayMs: 10, backoff: false });
+        }
+        received.push(body);
+      });
 
-    await consumer.connectToNSQLookupd('127.0.0.1:4161');
+      await consumer.connectToNSQLookupd('127.0.0.1:4161');
 
-    await producer.publish('orders', 'retry-me');
-    await producer.publishMulti('orders', ['batch-1', 'batch-2']);
-    await producer.publishDeferred('orders', 15, 'deferred-1');
+      await producer.publish('orders', 'retry-me');
+      await producer.publishMulti('orders', ['batch-1', 'batch-2']);
+      await producer.publishDeferred('orders', 15, 'deferred-1');
 
-    await mock.waitForFinished(4);
-    assert.deepEqual(received.sort(), ['batch-1', 'batch-2', 'deferred-1', 'retry-me']);
-    assert.equal(mock.published('orders').length, 4);
-    assert.equal(mock.requeued.length, 1);
-    assert.equal(mock.touchedIds.length, 1);
-    assert.equal(mock.finishedIds.length, 4);
+      await mock.waitForFinished(4);
+      assert.deepEqual(received.sort(), ['batch-1', 'batch-2', 'deferred-1', 'retry-me']);
+      assert.equal(mock.published('orders').length, 4);
+      assert.equal(mock.requeued.length, 1);
+      assert.equal(mock.touchedIds.length, 1);
+      assert.equal(mock.finishedIds.length, 4);
 
-    // Inspect verifies negotiated tls + snappy and never leaks authSecret
-    const snap = consumer.inspect();
-    assert.equal(snap.connections.length, 1);
-    assert.equal(snap.connections[0]?.tls, true);
-    assert.equal(snap.connections[0]?.compression, 'snappy');
-    assert.equal(snap.connections[0]?.serverVersion, '1.3.0-mock');
-    assert.equal(JSON.stringify(snap).includes('s3cr3t'), false);
+      // Inspect verifies negotiated tls + snappy and never leaks authSecret
+      const snap = consumer.inspect();
+      assert.equal(snap.connections.length, 1);
+      assert.equal(snap.connections[0]?.tls, true);
+      assert.equal(snap.connections[0]?.compression, 'snappy');
+      assert.equal(snap.connections[0]?.serverVersion, '1.3.0-mock');
+      assert.equal(JSON.stringify(snap).includes('s3cr3t'), false);
+    } finally {
+      await consumer[Symbol.asyncDispose]();
+      await producer[Symbol.asyncDispose]();
+    }
   });
 
   it('supports failNextPublish, failNextConnect, dropConnections, Deflate, and MockLookupd mutations', async () => {
@@ -125,42 +130,50 @@ describe('nsqjs/testing mock harness', () => {
     await tlsProd.stop();
 
     // Deflate + failNextPublish + dropConnections + auto-reconnect
-    await using producer = new Producer(
+    const producer = new Producer(
       '127.0.0.1:4150',
       { deflate: true, logLevel: 'silent' },
       { transport: mock.transport },
     );
-    await producer.publish('events', 'first');
-    assert.equal(producer.inspect().connection?.compression, 'deflate');
+    try {
+      await producer.publish('events', 'first');
+      assert.equal(producer.inspect().connection?.compression, 'deflate');
 
-    mock.failNextPublish('E_BAD_MESSAGE rejected by mock');
-    await assert.rejects(
-      () => producer.publish('events', 'bad'),
-      (err: unknown) => err instanceof NSQProtocolError && err.nsqCode === 'E_BAD_MESSAGE',
-    );
+      mock.failNextPublish('E_BAD_MESSAGE rejected by mock');
+      await assert.rejects(
+        () => producer.publish('events', 'bad'),
+        (err: unknown) => err instanceof NSQProtocolError && err.nsqCode === 'E_BAD_MESSAGE',
+      );
 
-    mock.dropConnections();
-    assert.equal(mock.connectionCount, 0);
-    await producer.publish('events', 'after-drop');
-    assert.equal(mock.published('events').length, 2);
+      mock.dropConnections();
+      assert.equal(mock.connectionCount, 0);
+      await producer.publish('events', 'after-drop');
+      assert.equal(mock.published('events').length, 2);
+    } finally {
+      await producer[Symbol.asyncDispose]();
+    }
 
     // Direct push queued before consumer subscribes
     mock.reset();
     const pushedId = mock.push('queued_topic', 'hello-before-sub');
-    await using consumer = new Consumer(
+    const consumer = new Consumer(
       'queued_topic',
       'ch',
       { maxInFlight: 2, logLevel: 'silent' },
       { transport: mock.transport },
     );
-    await consumer.connectToNSQD('127.0.0.1:4150');
-    for await (const msg of consumer.messages()) {
-      assert.equal(msg.id, pushedId);
-      assert.equal(msg.text(), 'hello-before-sub');
-      await msg.finish();
-      break;
+    try {
+      await consumer.connectToNSQD('127.0.0.1:4150');
+      for await (const msg of consumer.messages()) {
+        assert.equal(msg.id, pushedId);
+        assert.equal(msg.text(), 'hello-before-sub');
+        await msg.finish();
+        break;
+      }
+      assert.deepEqual(mock.finishedIds, [pushedId]);
+    } finally {
+      await consumer[Symbol.asyncDispose]();
     }
-    assert.deepEqual(mock.finishedIds, [pushedId]);
   });
 
   it('autoTouch keeps long-running async handlers alive past msgTimeout and stops touching after completion', async () => {
@@ -173,88 +186,97 @@ describe('nsqjs/testing mock harness', () => {
     );
     await invalidConsumer.stop();
 
-    await using consumer = new Consumer(
+    const consumer = new Consumer(
       'slow_jobs',
       'workers',
       { maxInFlight: 2, logLevel: 'silent' },
       { transport: mock.transport },
     );
 
-    let timedOutDuringRun = false;
-    consumer.handle(
-      async (msg) => {
-        await new Promise((r) => setTimeout(r, 95));
-        timedOutDuringRun = msg.isTimedOut();
-      },
-      { concurrency: 2, autoTouch: true },
-    );
+    try {
+      let timedOutDuringRun = false;
+      consumer.handle(
+        async (msg) => {
+          await new Promise((r) => setTimeout(r, 95));
+          timedOutDuringRun = msg.isTimedOut();
+        },
+        { concurrency: 2, autoTouch: true },
+      );
 
-    await consumer.connectToNSQD('127.0.0.1:4150');
-    const id = mock.push('slow_jobs', 'long-job');
-    await mock.waitForFinished(1);
+      await consumer.connectToNSQD('127.0.0.1:4150');
+      const id = mock.push('slow_jobs', 'long-job');
+      await mock.waitForFinished(1);
 
-    assert.equal(timedOutDuringRun, false, 'autoTouch should extend msgTimeout while running');
-    const touchesAfterFinish = mock.touchedIds.length;
-    assert.ok(touchesAfterFinish >= 2, `expected >= 2 auto-touches, got ${touchesAfterFinish}`);
-    assert.ok(mock.touchedIds.every((t) => t === id));
+      assert.equal(timedOutDuringRun, false, 'autoTouch should extend msgTimeout while running');
+      const touchesAfterFinish = mock.touchedIds.length;
+      assert.ok(touchesAfterFinish >= 2, `expected >= 2 auto-touches, got ${touchesAfterFinish}`);
+      assert.ok(mock.touchedIds.every((t) => t === id));
 
-    // Must stop touching after handler finishes
-    await new Promise((r) => setTimeout(r, 60));
-    assert.equal(mock.touchedIds.length, touchesAfterFinish);
+      // Must stop touching after handler finishes
+      await new Promise((r) => setTimeout(r, 60));
+      assert.equal(mock.touchedIds.length, touchesAfterFinish);
+    } finally {
+      await consumer[Symbol.asyncDispose]();
+    }
   });
 });
 
 describe('runtime process inspection', () => {
   it('exposes Consumer/Producer/ProducerPool inspect(), inspectAll(), globalThis symbol, and opt-in signal dump', async () => {
     const mock = new MockNSQD();
-    await using pool = new ProducerPool(
+    const pool = new ProducerPool(
       ['10.0.0.1:4150', '10.0.0.2:4150'],
       { authSecret: 'hidden-secret', logLevel: 'silent' },
       { transport: mock.transport },
     );
-    await pool.publish('inspect_topic', 'payload');
-
-    const poolSnap = pool.inspect();
-    assert.equal(poolSnap.maxAttempts, 3);
-    assert.equal(poolSnap.producers.length, 2);
-    assert.equal(poolSnap.producers[0]?.connected, true);
-    assert.equal(poolSnap.producers[1]?.connected, false);
-
-    await using consumer = new Consumer(
+    const consumer = new Consumer(
       'inspect_topic',
       'inspect_ch',
       { maxInFlight: 7, authSecret: 'hidden-secret', logLevel: 'silent' },
       { transport: mock.transport },
     );
-    await consumer.connectToNSQD('10.0.0.1:4150');
-
-    const globalFn = (globalThis as Record<symbol, unknown>)[INSPECT_GLOBAL_SYMBOL] as
-      | (() => ProcessInspectionSnapshot)
-      | undefined;
-    assert.equal(typeof globalFn, 'function');
-    assert.equal(globalFn, inspectAll);
-
-    const all = inspectAll();
-    assert.ok(all.consumers.some((c) => c.topic === 'inspect_topic' && c.maxInFlight === 7));
-    assert.ok(all.producers.some((p) => p.address === '10.0.0.1:4150' && p.connected));
-    assert.equal(JSON.stringify(all).includes('hidden-secret'), false);
-
-    // Opt-in signal dump writes JSON and cleans up listener cleanly
-    const chunks: string[] = [];
-    const disable = enableSignalInspection({
-      signal: 'SIGCONT',
-      write: (chunk) => chunks.push(chunk),
-    });
     try {
+      await pool.publish('inspect_topic', 'payload');
+
+      const poolSnap = pool.inspect();
+      assert.equal(poolSnap.maxAttempts, 3);
+      assert.equal(poolSnap.producers.length, 2);
+      assert.equal(poolSnap.producers[0]?.connected, true);
+      assert.equal(poolSnap.producers[1]?.connected, false);
+
+      await consumer.connectToNSQD('10.0.0.1:4150');
+
+      const globalFn = (globalThis as Record<symbol, unknown>)[INSPECT_GLOBAL_SYMBOL] as
+        | (() => ProcessInspectionSnapshot)
+        | undefined;
+      assert.equal(typeof globalFn, 'function');
+      assert.equal(globalFn, inspectAll);
+
+      const all = inspectAll();
+      assert.ok(all.consumers.some((c) => c.topic === 'inspect_topic' && c.maxInFlight === 7));
+      assert.ok(all.producers.some((p) => p.address === '10.0.0.1:4150' && p.connected));
+      assert.equal(JSON.stringify(all).includes('hidden-secret'), false);
+
+      // Opt-in signal dump writes JSON and cleans up listener cleanly
+      const chunks: string[] = [];
+      const disable = enableSignalInspection({
+        signal: 'SIGCONT',
+        write: (chunk) => chunks.push(chunk),
+      });
+      try {
+        process.emit('SIGCONT');
+        assert.equal(chunks.length, 1);
+        const parsed = JSON.parse(chunks[0]!) as ProcessInspectionSnapshot;
+        assert.ok(parsed.consumers.some((c) => c.topic === 'inspect_topic'));
+      } finally {
+        disable();
+      }
       process.emit('SIGCONT');
-      assert.equal(chunks.length, 1);
-      const parsed = JSON.parse(chunks[0]!) as ProcessInspectionSnapshot;
-      assert.ok(parsed.consumers.some((c) => c.topic === 'inspect_topic'));
+      assert.equal(chunks.length, 1, 'listener must be removed after disable()');
     } finally {
-      disable();
+      await consumer[Symbol.asyncDispose]();
+      await pool[Symbol.asyncDispose]();
     }
-    process.emit('SIGCONT');
-    assert.equal(chunks.length, 1, 'listener must be removed after disable()');
   });
 
   it('rejects connectToNSQLookupds() with ERR_NSQ_CLOSED after stop()', async () => {
@@ -310,25 +332,25 @@ describe('runtime process inspection', () => {
     connCh.subscribe(onConn);
     backoffCh.subscribe(onBackoff);
 
+    const producer = new Producer(
+      '127.0.0.1:4150',
+      { logLevel: 'silent' },
+      { transport: mock.transport },
+    );
+    let first = true;
+    const consumer = new Consumer(
+      'diag_orders',
+      'diag_ch',
+      {
+        maxInFlight: 4,
+        backoffMultiplier: 15,
+        maxBackoffDuration: 30,
+        defaultRequeueDelay: 10,
+        logLevel: 'silent',
+      },
+      { transport: mock.transport },
+    );
     try {
-      await using producer = new Producer(
-        '127.0.0.1:4150',
-        { logLevel: 'silent' },
-        { transport: mock.transport },
-      );
-      let first = true;
-      await using consumer = new Consumer(
-        'diag_orders',
-        'diag_ch',
-        {
-          maxInFlight: 4,
-          backoffMultiplier: 15,
-          maxBackoffDuration: 30,
-          defaultRequeueDelay: 10,
-          logLevel: 'silent',
-        },
-        { transport: mock.transport },
-      );
       consumer.handle(async () => {
         if (first) {
           first = false;
@@ -349,6 +371,8 @@ describe('runtime process inspection', () => {
       assert.ok(backoffEvents.some((e) => e.event === 'backoff' && e.attempt === 1));
       assert.ok(backoffEvents.some((e) => e.event === 'resume'));
     } finally {
+      await consumer[Symbol.asyncDispose]();
+      await producer[Symbol.asyncDispose]();
       pubChannel.unsubscribe(pubSub);
       consumeChannel.unsubscribe(consumeSub);
       connCh.unsubscribe(onConn);
@@ -489,25 +513,25 @@ describe('runtime process inspection', () => {
       },
     });
 
+    const producer = new Producer(
+      '127.0.0.1:4150',
+      { logLevel: 'silent' },
+      { transport: mock.transport },
+    );
+    let failedOnce = false;
+    const consumer = new Consumer(
+      'sub_diag',
+      'ch',
+      {
+        maxInFlight: 5,
+        backoffMultiplier: 15,
+        maxBackoffDuration: 30,
+        defaultRequeueDelay: 5,
+        logLevel: 'silent',
+      },
+      { transport: mock.transport },
+    );
     try {
-      await using producer = new Producer(
-        '127.0.0.1:4150',
-        { logLevel: 'silent' },
-        { transport: mock.transport },
-      );
-      let failedOnce = false;
-      await using consumer = new Consumer(
-        'sub_diag',
-        'ch',
-        {
-          maxInFlight: 5,
-          backoffMultiplier: 15,
-          maxBackoffDuration: 30,
-          defaultRequeueDelay: 5,
-          logLevel: 'silent',
-        },
-        { transport: mock.transport },
-      );
       consumer.handle(async () => {
         if (!failedOnce) {
           failedOnce = true;
@@ -519,6 +543,8 @@ describe('runtime process inspection', () => {
       await producer.publish('sub_diag', 'hello');
       await mock.waitForFinished(1);
     } finally {
+      await consumer[Symbol.asyncDispose]();
+      await producer[Symbol.asyncDispose]();
       unsubscribe();
       unsubscribe(); // idempotent
     }
@@ -532,12 +558,16 @@ describe('runtime process inspection', () => {
 
     // After unsubscribe(), further publishes must not invoke callbacks
     const countBefore = seen.pub.length;
-    await using p2 = new Producer(
+    const p2 = new Producer(
       '127.0.0.1:4150',
       { logLevel: 'silent' },
       { transport: mock.transport },
     );
-    await p2.publish('sub_diag', 'after-unsub');
-    assert.equal(seen.pub.length, countBefore);
+    try {
+      await p2.publish('sub_diag', 'after-unsub');
+      assert.equal(seen.pub.length, countBefore);
+    } finally {
+      await p2[Symbol.asyncDispose]();
+    }
   });
 });

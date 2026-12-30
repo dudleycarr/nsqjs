@@ -546,26 +546,30 @@ describe('developer experience: structured errors and observability', () => {
 
     // 3. publishJson / publishDeferredJson + non-serializable validation
     const mock = new MockNSQD();
-    await using pool = new ProducerPool(
+    const pool = new ProducerPool(
       ['127.0.0.1:4150'],
       { logLevel: 'silent' },
       { transport: mock.transport },
     );
-    await pool.publishJson('json_topic', { ok: true });
-    await pool.publishDeferredJson('json_topic', 10, { delayed: true });
-    assert.equal(mock.published('json_topic').length, 2);
-    assert.equal(mock.published('json_topic')[0]?.text, '{"ok":true}');
+    try {
+      await pool.publishJson('json_topic', { ok: true });
+      await pool.publishDeferredJson('json_topic', 10, { delayed: true });
+      assert.equal(mock.published('json_topic').length, 2);
+      assert.equal(mock.published('json_topic')[0]?.text, '{"ok":true}');
 
-    const circular: Record<string, unknown> = {};
-    circular.self = circular;
-    await assert.rejects(
-      () => pool.publishJson('json_topic', circular),
-      (err: unknown) => err instanceof NSQError && err.code === 'ERR_NSQ_VALIDATION',
-    );
-    await assert.rejects(
-      () => pool.publishJson('json_topic', undefined),
-      (err: unknown) => err instanceof NSQError && err.code === 'ERR_NSQ_VALIDATION',
-    );
+      const circular: Record<string, unknown> = {};
+      circular.self = circular;
+      await assert.rejects(
+        () => pool.publishJson('json_topic', circular),
+        (err: unknown) => err instanceof NSQError && err.code === 'ERR_NSQ_VALIDATION',
+      );
+      await assert.rejects(
+        () => pool.publishJson('json_topic', undefined),
+        (err: unknown) => err instanceof NSQError && err.code === 'ERR_NSQ_VALIDATION',
+      );
+    } finally {
+      await pool[Symbol.asyncDispose]();
+    }
 
     // 4. Async onDiscard: awaits DLQ write before FIN, drains on stop(), and requeues on failure
     const dlqMock = new MockNSQD({ autoRedeliverOnRequeue: false });
@@ -654,62 +658,67 @@ describe('developer experience: structured errors and observability', () => {
     );
 
     const mock = new MockNSQD();
-    await using producer = new Producer(
+    const producer = new Producer(
       '127.0.0.1:4150',
       { snappy: true, logLevel: 'silent' },
       { transport: mock.transport },
     );
-
-    // Invalid outbound payload (single or batch) is rejected BEFORE publishing
-    await assert.rejects(
-      () => producer.publishJson(Invoices, { invoiceId: 'inv_bad', cents: -10 }),
-      (err: unknown) => isNSQError(err, 'ERR_NSQ_VALIDATION') && /cents/.test(err.message),
-    );
-    await assert.rejects(
-      () => producer.publishMultiJson(Invoices, []),
-      (err: unknown) => isNSQError(err, 'ERR_NSQ_VALIDATION'),
-    );
-    await assert.rejects(
-      () =>
-        producer.publishMultiJson(Invoices, [
-          { invoiceId: 'inv_ok', cents: 100 },
-          { invoiceId: 'inv_bad', cents: -1 },
-        ]),
-      (err: unknown) => isNSQError(err, 'ERR_NSQ_VALIDATION') && /\[1\]/.test(err.message),
-    );
-    assert.equal(mock.published('billing.invoices').length, 0);
-
-    // Valid typed publish + publishMultiJson + Consumer(Invoices, ...) auto-validates & infers Invoice
     const received: Invoice[] = [];
-    await using consumer = new Consumer(
+    const consumer = new Consumer(
       Invoices,
       'ledger',
       { maxInFlight: 5, snappy: true, logLevel: 'silent' },
       { transport: mock.transport },
     );
-    consumer.handle(async (msg) => {
-      const inv: Invoice = msg.json();
-      received.push(inv);
-    });
-    await consumer.connectToNSQD('127.0.0.1:4150');
-    await producer.publishJson(Invoices, { invoiceId: 'inv_1', cents: 4200 });
-    await producer.publishMultiJson(Invoices, [
-      { invoiceId: 'inv_2', cents: 1000 },
-      { invoiceId: 'inv_3', cents: 2000 },
-    ]);
-    await mock.waitForFinished(3);
-    assert.deepEqual(received, [
-      { invoiceId: 'inv_1', cents: 4200 },
-      { invoiceId: 'inv_2', cents: 1000 },
-      { invoiceId: 'inv_3', cents: 2000 },
-    ]);
 
-    // ProducerSnapshot discriminated union narrowing (no optional chaining needed when connected)
-    const snap = producer.inspect();
-    assert.equal(snap.connected, true);
-    if (snap.connected) {
-      const comp: 'none' | 'snappy' | 'deflate' = snap.connection.compression;
-      assert.equal(comp, 'snappy');
+    try {
+      // Invalid outbound payload (single or batch) is rejected BEFORE publishing
+      await assert.rejects(
+        () => producer.publishJson(Invoices, { invoiceId: 'inv_bad', cents: -10 }),
+        (err: unknown) => isNSQError(err, 'ERR_NSQ_VALIDATION') && /cents/.test(err.message),
+      );
+      await assert.rejects(
+        () => producer.publishMultiJson(Invoices, []),
+        (err: unknown) => isNSQError(err, 'ERR_NSQ_VALIDATION'),
+      );
+      await assert.rejects(
+        () =>
+          producer.publishMultiJson(Invoices, [
+            { invoiceId: 'inv_ok', cents: 100 },
+            { invoiceId: 'inv_bad', cents: -1 },
+          ]),
+        (err: unknown) => isNSQError(err, 'ERR_NSQ_VALIDATION') && /\[1\]/.test(err.message),
+      );
+      assert.equal(mock.published('billing.invoices').length, 0);
+
+      // Valid typed publish + publishMultiJson + Consumer(Invoices, ...) auto-validates & infers Invoice
+      consumer.handle(async (msg) => {
+        const inv: Invoice = msg.json();
+        received.push(inv);
+      });
+      await consumer.connectToNSQD('127.0.0.1:4150');
+      await producer.publishJson(Invoices, { invoiceId: 'inv_1', cents: 4200 });
+      await producer.publishMultiJson(Invoices, [
+        { invoiceId: 'inv_2', cents: 1000 },
+        { invoiceId: 'inv_3', cents: 2000 },
+      ]);
+      await mock.waitForFinished(3);
+      assert.deepEqual(received, [
+        { invoiceId: 'inv_1', cents: 4200 },
+        { invoiceId: 'inv_2', cents: 1000 },
+        { invoiceId: 'inv_3', cents: 2000 },
+      ]);
+
+      // ProducerSnapshot discriminated union narrowing (no optional chaining needed when connected)
+      const snap = producer.inspect();
+      assert.equal(snap.connected, true);
+      if (snap.connected) {
+        const comp: 'none' | 'snappy' | 'deflate' = snap.connection.compression;
+        assert.equal(comp, 'snappy');
+      }
+    } finally {
+      await consumer[Symbol.asyncDispose]();
+      await producer[Symbol.asyncDispose]();
     }
 
     // isNSQError() narrows directly to NSQConfigError, NSQTimeoutError, NSQPoolError

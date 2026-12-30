@@ -629,12 +629,20 @@ describe('property-based fuzzing for FrameParser and pure-TS Snappy', () => {
 
     // 4. Async onDiscard completes -> stop() MUST drain and resolve without deadlocking!
     releaseDiscard();
-    await Promise.race([
-      stopPromise,
-      new Promise<never>((_, reject) =>
-        setTimeout(() => reject(new Error('consumer.stop() deadlocked on pre-handler queue')), 500),
-      ),
-    ]);
+    let deadlockTimer: ReturnType<typeof setTimeout> | undefined;
+    try {
+      await Promise.race([
+        stopPromise,
+        new Promise<never>((_, reject) => {
+          deadlockTimer = setTimeout(
+            () => reject(new Error('consumer.stop() deadlocked on pre-handler queue')),
+            500,
+          );
+        }),
+      ]);
+    } finally {
+      if (deadlockTimer) clearTimeout(deadlockTimer);
+    }
     assert.equal(consumer.inspect().stopped, true);
   });
 
