@@ -1,0 +1,138 @@
+# nsqjs (v1.0.0)
+
+Zero-dependency, ESM-only TypeScript NSQ V2 client modeled on `go-nsq`. Works in Node.js 22+, Bun, and Deno. Pure-TS Snappy built in (no native addons).
+
+## Critical Rules (Avoid nsqjs 0.x Hallucinations!)
+
+- **DO** use `Consumer`, `Producer`, `ProducerPool` (`import { Consumer, Producer, ProducerPool } from 'nsqjs'`).
+- **DO NOT** use `Reader`, `Writer`, `require('nsqjs')`, `reader.on('message', ...)`, or `lookupdHTTPAddresses` — those are removed 0.x APIs.
+- **ALL durations are in milliseconds** (`heartbeatInterval: 30_000`, `lookupdPollInterval: 60_000`, `defaultRequeueDelay: 90_000`).
+- **`msg.body` is `Uint8Array`** (not Node `Buffer`); use `msg.text()`, `msg.json()` (`unknown`), `msg.json(standardSchemaOrValidator)`, or `defineTopic(name, schema)` for end-to-end typed `Producer.publishJson(Topic, payload)` + `new Consumer(Topic, ch)` (`msg.json()` auto-validates & infers output type; works with Zod/Valibot/ArkType via Standard Schema v1). `msg.timestamp` is `bigint` (nanoseconds).
+- **Error narrowing:** Use `isNSQError(err, 'ERR_NSQ_TIMEOUT')` (or `ERR_NSQ_CONFIG` / `ERR_NSQ_POOL_EXHAUSTED`) to narrow directly to the exact subclass.
+- **`onDiscard` supports `async`:** `FIN` is sent only after `onDiscard(msg)` resolves; `stop()` drains in-flight `onDiscard` callbacks, and failures requeue instead of dropping the message.
+- **Snappy needs no extra package:** set `snappy: true` directly. (`snappy` and `deflate` are mutually exclusive.)
+- **Set `maxInFlight >= concurrency`** when using `consumer.handle(fn, { concurrency })` (default `maxInFlight` is `1`).
+- **TLS is fail-closed & supports zero-restart cert rotation:** `tls: true`, `TlsOptions`, or async `() => TlsOptions | Promise<TlsOptions>` (invoked on every handshake/reconnect; call `producer.reconnect()` / `pool.reconnect()` / `consumer.reconnect()` to roll live sockets onto newly rotated certs without restarting). Rejects if `nsqd` does not negotiate `tls_v1`. Defaults to `TLSv1.2+` and `rejectUnauthorized: true`.
+
+## Consuming Messages
+
+### Service worker (`handle()` — typed topic + auto FIN/REQ + concurrency + backoff)
+```ts
+import { Consumer, RequeueError, defineTopic } from 'nsqjs';
+
+const Orders = defineTopic('orders', (raw) => {
+  // Pass any Standard Schema v1 (Zod/Valibot/ArkType) or a custom validator
+  if (typeof raw !== 'object' || raw === null || typeof (raw as { id?: unknown }).id !== 'string') {
+    throw new Error('Expected { id: string }');
+  }
+  return raw as { id: string };
+});
+
+await using consumer = new Consumer(Orders, 'billing', {
+  maxInFlight: 50,
+  maxAttempts: 5,
+  snappy: true,
+  backoffStrategy: 'full-jitter', // 'exponential' | 'full-jitter' | BackoffStrategy
+  hooks: {
+    onError: (err) => console.error(err),
+    onHandlerError: (err, msg) => console.warn(msg.id, err.message),
+    onDiscard: async (msg) => {
+      await dlqProducer.publish('orders-dlq', msg.body); // awaited before FIN
+    },
+  },
+});
+
+consumer.handle(
+  async (msg, { signal }) => {
+    const order = msg.json(); // validated and inferred as { id: string }
+    try {
+      await chargeOrder(order.id, { signal });
+    } catch (err) {
+      // Custom delay without triggering consumer backoff
+      throw new RequeueError('retryable error', { delayMs: 5_000, backoff: false, cause: err });
+    }
+    // Returning sends FIN; throwing sends REQ + backoff.
+  },
+  { concurrency: 10, autoTouch: true }, // autoTouch keeps long jobs alive past msgTimeout
+);
+
+await consumer.connectToNSQLookupd('127.0.0.1:4161'); // or connectToNSQD('127.0.0.1:4150')
+```
+Call `msg.disableAutoResponse()` if you need to call `await msg.finish()` / `await msg.requeue()` / `await msg.touch()` manually inside `handle()`.
+
+### Streaming (`messages()` — manual FIN/REQ)
+```ts
+import { Consumer } from 'nsqjs';
+
+await using consumer = new Consumer('orders', 'audit', { maxInFlight: 5 });
+await consumer.connectToNSQD('127.0.0.1:4150');
+
+for await (const msg of consumer.messages({ max: 100, signal: AbortSignal.timeout(30_000) })) {
+  console.log(msg.id, msg.timestamp, msg.text());
+  await msg.finish(); // required when using messages()
+}
+// Await full shutdown in service main(): await consumer.closed();
+```
+
+## Publishing Messages
+
+```ts
+import { Producer, ProducerPool } from 'nsqjs';
+
+// Single nsqd (lazy connect, auto-reconnect, Promise pipelining; pass stop({ drain: true }) or flush() to drain)
+await using producer = new Producer('127.0.0.1:4150', {
+  snappy: true,
+  authSecret: async () => getRotatedToken(), // string or () => string | Promise<string>
+});
+await producer.publishJson('orders', { id: 'ord_1' });
+await producer.publish('orders', 'raw-bytes-or-string');
+await producer.publishMulti('orders', ['a', 'b', 'c']);
+await producer.publishDeferredJson('orders', 30_000, { delayed: true });
+
+// Multiple nsqd nodes (round-robin + automatic failover + ping({ all? }))
+await using pool = new ProducerPool(['10.0.0.1:4150', '10.0.0.2:4150'], { snappy: true });
+await pool.ping();
+await pool.publish('orders', 'hello');
+```
+
+## Error Hierarchy & Codes
+
+All library errors extend `NSQError` (`err.code`, `err.address`, `err.retryable`, `err.cause`).
+
+| Class | Code(s) | Key Fields |
+| :--- | :--- | :--- |
+| `NSQConfigError` | `ERR_NSQ_CONFIG` | `field` |
+| `NSQProtocolError` | `ERR_NSQ_PROTOCOL`, `ERR_NSQ_AUTH` | `nsqCode` (e.g. `E_BAD_TOPIC`), `isFatal`, `address` |
+| `NSQTimeoutError` | `ERR_NSQ_TIMEOUT` | `phase` (`dial`\|`handshake`\|`read`\|`write`\|`lookupd`), `timeoutMs` |
+| `NSQPoolError` | `ERR_NSQ_POOL_EXHAUSTED` | `errors` (every per-node / per-lookupd error) |
+| `NSQError` | `ERR_NSQ_VALIDATION`, `ERR_NSQ_TLS`, `ERR_NSQ_CLOSED`, `ERR_NSQ_LOOKUPD`, `ERR_NSQ_DECODE` | `code`, `address`, `retryable` |
+| `RequeueError` | *(thrown by handler)* | `delayMs`, `backoff`, `cause` |
+
+## Testing Without `nsqd` (`nsqjs/testing`)
+
+```ts
+import { Consumer, Producer } from 'nsqjs';
+import { MockLookupd, MockNSQD } from 'nsqjs/testing';
+
+const mock = new MockNSQD(); // supports plain, snappy, deflate, tls, authSecret
+const lookupd = new MockLookupd({ orders: ['127.0.0.1:4150'] });
+
+await using producer = new Producer('127.0.0.1:4150', {}, { transport: mock.transport });
+await using consumer = new Consumer('orders', 'billing', { maxInFlight: 5 }, {
+  transport: mock.transport,
+  fetchImpl: lookupd.fetchImpl,
+});
+
+consumer.handle(async (msg) => { /* ... */ });
+await consumer.connectToNSQLookupd('127.0.0.1:4161');
+await producer.publish('orders', JSON.stringify({ id: 'ord_1' }));
+await mock.waitForFinished(1);
+```
+Helpers on `MockNSQD`: `push(topic, body)`, `published(topic?)`, `finishedIds`, `requeued`, `touchedIds`, `failNextPublish()`, `failNextConnect()`, `dropConnections()`, `waitForFinished(n)`, `waitForPublished(n)`, `reset()`.
+
+## Runtime Inspection & Telemetry
+
+- `consumer.inspect()`, `producer.inspect()`, `producerPool.inspect()`: JSON-serializable snapshots (never expose `authSecret`).
+- `inspectAll()` (also on `globalThis[Symbol.for('nsqjs.inspect')]()`) dumps all live instances in the process via a leak-free `WeakRef` registry.
+- `enableSignalInspection()` (opt-in) dumps `inspectAll()` to stderr on `SIGUSR2`.
+- `subscribeDiagnostics({ onPublish, onConsume, onConn, onBackoff })` & `DIAGNOSTIC_CHANNELS` (`node:diagnostics_channel`): typed zero-dep OpenTelemetry/Sentry/APM hooks returning an idempotent unsubscribe function (`nsqjs:publish`, `nsqjs:consume`, `nsqjs:conn`, `nsqjs:backoff`).

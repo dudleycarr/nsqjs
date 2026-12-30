@@ -1,4 +1,5 @@
-node_modules
-package-lock.json
-.envrc
-.idea
+dist/
+node_modules/
+.DS_Store
+*.log
+tmp/

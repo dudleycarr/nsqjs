@@ -1,0 +1,1118 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <script>
+      try {
+        const saved = localStorage.getItem('color-scheme');
+        if (saved === 'light' || saved === 'dark') {
+          document.querySelector('meta[name="color-scheme"]').content = saved;
+        }
+      } catch {}
+    </script>
+    <title>nsqjs — Modern, Zero-Dependency NSQ Client for JavaScript &amp; TypeScript</title>
+    <meta
+      name="description"
+      content="Zero-dependency NSQ client for Node.js 22+, Bun, and Deno, modeled on go-nsq. async/await handlers, Standard Schema validation, adaptive RDY flow control, and built-in Snappy &amp; Deflate."
+    />
+    <link rel="canonical" href="https://nsqjs.com/" />
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://nsqjs.com/" />
+    <meta property="og:title" content="nsqjs — Modern, Zero-Dependency NSQ Client" />
+    <meta
+      property="og:description"
+      content="Zero-dependency NSQ client for Node.js 22+, Bun, and Deno with go-nsq parity, async/await handlers, Standard Schema validation, and built-in Snappy &amp; Deflate."
+    />
+    <meta name="twitter:card" content="summary" />
+    <link rel="stylesheet" href="styles.css" />
+    <script type="module" src="app.js"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <header class="site-header">
+      <div class="container header-inner">
+        <a class="brand" href="#top" aria-label="nsqjs home">
+          <span class="brand-name">nsqjs</span>
+          <span class="brand-version">v1.0</span>
+        </a>
+
+        <nav class="site-nav" aria-label="Primary">
+          <a href="#quickstart">Quickstart</a>
+          <a href="#features">Features</a>
+          <a href="#configuration">Config</a>
+          <a href="#benchmarks">Benchmarks</a>
+          <a href="api.html">API</a>
+          <a href="#upgrade">Upgrade</a>
+        </nav>
+
+        <div class="header-actions">
+          <a
+            class="icon-link github-link"
+            href="https://github.com/dudleycarr/nsqjs"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path
+                d="M12 2C6.48 2 2 6.59 2 12.25c0 4.53 2.87 8.37 6.84 9.73.5.09.68-.22.68-.49 0-.24-.01-1.05-.01-1.9-2.78.62-3.37-1.21-3.37-1.21-.45-1.19-1.11-1.5-1.11-1.5-.91-.64.07-.63.07-.63 1 .07 1.53 1.06 1.53 1.06.89 1.57 2.34 1.12 2.91.85.09-.66.35-1.12.63-1.37-2.22-.26-4.56-1.14-4.56-5.07 0-1.12.39-2.03 1.03-2.75-.1-.26-.45-1.3.1-2.71 0 0 .84-.28 2.75 1.05a9.36 9.36 0 0 1 5 0c1.91-1.33 2.75-1.05 2.75-1.05.55 1.41.2 2.45.1 2.71.64.72 1.03 1.63 1.03 2.75 0 3.94-2.34 4.81-4.57 5.06.36.32.68.94.68 1.9 0 1.37-.01 2.48-.01 2.82 0 .27.18.59.69.49A10.27 10.27 0 0 0 22 12.25C22 6.59 17.52 2 12 2Z"
+              />
+            </svg>
+            <span class="header-link-label">GitHub</span>
+            <span class="star-count">
+              <svg class="star-icon" width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
+              </svg>
+              <span data-gh-stars>558</span>
+              <span class="sr-only">stars</span>
+            </span>
+          </a>
+
+          <a
+            class="icon-link"
+            href="https://www.npmjs.com/package/nsqjs"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="nsqjs on npm"
+          >
+            <span class="npm-badge" aria-hidden="true">npm</span>
+          </a>
+
+          <button type="button" class="theme-toggle" data-theme-toggle>
+            <span class="theme-to-light">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="4" />
+                <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+              </svg>
+              <span class="sr-only">Switch to light mode</span>
+            </span>
+            <span class="theme-to-dark">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79Z" />
+              </svg>
+              <span class="sr-only">Switch to dark mode</span>
+            </span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main id="main">
+      <section id="top" class="hero">
+        <svg
+          class="hero-topology"
+          viewBox="0 0 760 400"
+          fill="none"
+          aria-hidden="true"
+          focusable="false"
+        >
+          <defs>
+            <path id="topo-t-c1" d="M 142 124 V 178 H 212" />
+            <path id="topo-t-c2" d="M 142 124 V 248 H 212" />
+            <path id="topo-t-c3" d="M 142 124 V 318 H 212" />
+            <path id="topo-c1-h1" d="M 388 178 H 430 L 599 82" />
+            <path id="topo-c1-h2" d="M 388 178 H 430 L 599 140" />
+            <path id="topo-c1-h3" d="M 388 178 H 430 L 599 198" />
+            <path id="topo-c2-h4" d="M 388 248 H 430 L 599 258" />
+            <path id="topo-c3-h5" d="M 388 318 H 599" />
+          </defs>
+
+          <!-- nsqd host container -->
+          <text class="topo-label" x="62" y="27">nsqd</text>
+          <rect class="topo-box" x="50" y="36" width="380" height="328" rx="14" />
+
+          <!-- Topic -->
+          <text class="topo-label" x="80" y="57">topic</text>
+          <rect class="topo-node" x="80" y="66" width="124" height="58" rx="10" />
+          <text class="topo-node-label" x="142" y="99" text-anchor="middle">"orders"</text>
+
+          <!-- Channels -->
+          <text class="topo-label" x="212" y="152">channels</text>
+          <rect class="topo-node" x="212" y="162" width="176" height="32" rx="6" />
+          <text class="topo-node-label" x="300" y="182" text-anchor="middle">"billing"</text>
+
+          <rect class="topo-node" x="212" y="232" width="176" height="32" rx="6" />
+          <text class="topo-node-label" x="300" y="252" text-anchor="middle">"metrics"</text>
+
+          <rect class="topo-node" x="212" y="302" width="176" height="32" rx="6" />
+          <text class="topo-node-label" x="300" y="322" text-anchor="middle">"archive"</text>
+
+          <!-- Consumer hosts container -->
+          <text class="topo-label" x="542" y="27">consumers</text>
+          <rect class="topo-box topo-box-dashed" x="530" y="36" width="180" height="328" rx="14" />
+
+          <!-- Dotted topology routes -->
+          <use href="#topo-t-c1" class="topo-edge" />
+          <use href="#topo-t-c2" class="topo-edge" />
+          <use href="#topo-t-c3" class="topo-edge" />
+          <use href="#topo-c1-h1" class="topo-edge" />
+          <use href="#topo-c1-h2" class="topo-edge" />
+          <use href="#topo-c1-h3" class="topo-edge" />
+          <use href="#topo-c2-h4" class="topo-edge" />
+          <use href="#topo-c3-h5" class="topo-edge" />
+
+          <!-- Consumer hexagons (flat-top, cx=620, r=21) -->
+          <polygon id="topo-hex-1" class="topo-hex" points="599,82 609.5,63.8 630.5,63.8 641,82 630.5,100.2 609.5,100.2" />
+          <polygon id="topo-hex-2" class="topo-hex" points="599,140 609.5,121.8 630.5,121.8 641,140 630.5,158.2 609.5,158.2" />
+          <polygon id="topo-hex-3" class="topo-hex" points="599,198 609.5,179.8 630.5,179.8 641,198 630.5,216.2 609.5,216.2" />
+          <polygon id="topo-hex-4" class="topo-hex" points="599,258 609.5,239.8 630.5,239.8 641,258 630.5,276.2 609.5,276.2" />
+          <polygon id="topo-hex-5" class="topo-hex" points="599,318 609.5,299.8 630.5,299.8 641,318 630.5,336.2 609.5,336.2" />
+
+          <!-- Animated message packets populated by app.js -->
+          <g data-topo-packets></g>
+        </svg>
+
+        <div class="container hero-inner">
+          <p class="hero-meta">Node 22+ &middot; Bun &middot; Deno &middot; ESM &amp; TypeScript</p>
+
+          <h1 class="hero-title">
+            Modern <span class="accent-text">NSQ</span> for JavaScript &amp; TypeScript
+          </h1>
+
+          <p class="hero-lead">
+            A zero-dependency NSQ client modeled after
+            <a href="https://github.com/nsqio/go-nsq" target="_blank" rel="noopener noreferrer"><code>go-nsq</code></a>.
+            <code>async</code>/<code>await</code> handlers, Standard Schema validation,
+            TLA+-verified flow control, and built-in Snappy &amp; Deflate compression.
+          </p>
+
+          <div class="hero-actions">
+            <div class="install-box">
+              <span class="prompt-glyph" aria-hidden="true">$</span>
+              <code id="install-cmd">npm install nsqjs</code>
+              <span class="copy">
+                <button
+                  type="button"
+                  class="copy-button"
+                  command="--copy"
+                  commandfor="install-cmd"
+                  aria-label="Copy npm install command"
+                >
+                  <svg class="icon-copy" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect width="14" height="14" x="8" y="8" rx="2" />
+                    <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
+                  </svg>
+                  <svg class="icon-check" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M20 6 9 17l-5-5" />
+                  </svg>
+                  <svg class="icon-error" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M18 6 6 18M6 6l12 12" />
+                  </svg>
+                </button>
+                <span class="tip" role="status"></span>
+              </span>
+            </div>
+
+            <a class="btn btn-primary" href="#quickstart">Get Started</a>
+            <a class="btn btn-secondary" href="api.html">API Docs</a>
+            <a
+              class="btn btn-secondary"
+              href="https://github.com/dudleycarr/nsqjs/blob/main/llms.txt"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              llms.txt
+            </a>
+          </div>
+
+          <dl class="metrics-strip" aria-label="Key highlights">
+            <div class="metric-card">
+              <dt>Runtime dependencies</dt>
+              <dd><strong>0</strong><span>No native C++ or Rust addons</span></dd>
+            </div>
+            <div class="metric-card">
+              <dt>Consume throughput</dt>
+              <dd><strong>570k</strong><span>msg/s &middot; 4.6&times; vs 0.13</span></dd>
+            </div>
+            <div class="metric-card">
+              <dt>Batched <code>MPUB</code></dt>
+              <dd><strong>1.06M</strong><span>msg/s &middot; 58 &mu;s p50 RTT</span></dd>
+            </div>
+            <div class="metric-card">
+              <dt>Protocol parity</dt>
+              <dd><strong>go-nsq</strong><span>NSQ V2, TLS, AUTH &amp; compression</span></dd>
+            </div>
+          </dl>
+        </div>
+      </section>
+
+      <section id="quickstart" class="section">
+        <div class="container">
+          <div class="section-head">
+            <p class="section-kicker">API Overview</p>
+            <h2>Designed for modern async TypeScript</h2>
+            <p class="section-desc">
+              Automatic <code>FIN</code>/<code>REQ</code> lifecycle, typed topics with runtime schema validation,
+              bounded <code>for await</code> streaming, and port-free unit testing out of the box.
+            </p>
+          </div>
+
+          <div class="code-showcase" data-tabs>
+            <div class="code-tabs-bar">
+              <div class="tablist" role="tablist" aria-label="Code examples">
+                <button
+                  type="button"
+                  role="tab"
+                  id="tab-pubsub"
+                  aria-selected="true"
+                  aria-controls="panel-pubsub"
+                  tabindex="0"
+                >
+                  Typed Pub/Sub
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  id="tab-iterator"
+                  aria-selected="false"
+                  aria-controls="panel-iterator"
+                  tabindex="-1"
+                >
+                  Async Iterator
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  id="tab-testing"
+                  aria-selected="false"
+                  aria-controls="panel-testing"
+                  tabindex="-1"
+                >
+                  Zero-Port Testing
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  id="tab-observability"
+                  aria-selected="false"
+                  aria-controls="panel-observability"
+                  tabindex="-1"
+                >
+                  Errors &amp; Inspection
+                </button>
+              </div>
+              <span class="code-lang">TypeScript</span>
+            </div>
+
+            <div class="code-panel" role="tabpanel" id="panel-pubsub" aria-labelledby="tab-pubsub">
+              <div class="code-block">
+                <span class="copy copy-floating">
+                  <button
+                    type="button"
+                    class="copy-button"
+                    command="--copy"
+                    commandfor="code-pubsub"
+                    aria-label="Copy Typed Pub/Sub example"
+                  >
+                    <svg class="icon-copy" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <rect width="14" height="14" x="8" y="8" rx="2" />
+                      <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
+                    </svg>
+                    <svg class="icon-check" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M20 6 9 17l-5-5" />
+                    </svg>
+                    <svg class="icon-error" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M18 6 6 18M6 6l12 12" />
+                    </svg>
+                  </button>
+                  <span class="tip" role="status"></span>
+                </span>
+                <pre><code id="code-pubsub"><span class="tok-kw">import</span> { Consumer, ProducerPool, RequeueError, defineTopic } <span class="tok-kw">from</span> <span class="tok-str">'nsqjs'</span>;
+<span class="tok-kw">import</span> { z } <span class="tok-kw">from</span> <span class="tok-str">'zod'</span>; <span class="tok-cm">// or Valibot, ArkType, or any custom validator</span>
+
+<span class="tok-kw">const</span> Orders = <span class="tok-fn">defineTopic</span>(<span class="tok-str">'orders.created'</span>, z.<span class="tok-fn">object</span>({
+  orderId: z.<span class="tok-fn">string</span>(),
+  amountCents: z.<span class="tok-fn">number</span>().<span class="tok-fn">int</span>().<span class="tok-fn">positive</span>(),
+}));
+
+<span class="tok-kw">await using</span> pool = <span class="tok-kw">new</span> <span class="tok-ty">ProducerPool</span>([<span class="tok-str">'10.0.0.1:4150'</span>, <span class="tok-str">'10.0.0.2:4150'</span>], {
+  snappy: <span class="tok-lit">true</span>,
+});
+<span class="tok-kw">await</span> pool.<span class="tok-fn">publishJson</span>(Orders, { orderId: <span class="tok-str">'ord_42'</span>, amountCents: <span class="tok-num">1999</span> });
+
+<span class="tok-kw">await using</span> consumer = <span class="tok-kw">new</span> <span class="tok-ty">Consumer</span>(Orders, <span class="tok-str">'billing'</span>, {
+  maxInFlight: <span class="tok-num">50</span>,
+  snappy: <span class="tok-lit">true</span>,
+  backoffStrategy: <span class="tok-str">'full-jitter'</span>,
+  hooks: {
+    onDiscard: <span class="tok-kw">async</span> (msg) =&gt; <span class="tok-kw">await</span> <span class="tok-fn">sendToDeadLetterQueue</span>(msg),
+  },
+});
+
+consumer.<span class="tok-fn">handle</span>(
+  <span class="tok-kw">async</span> (msg, { signal }) =&gt; {
+    <span class="tok-kw">const</span> order = msg.<span class="tok-fn">json</span>(); <span class="tok-cm">// validated at runtime + typed as { orderId: string; amountCents: number }</span>
+    <span class="tok-kw">try</span> {
+      <span class="tok-kw">await</span> <span class="tok-fn">chargeOrder</span>(order, { signal });
+    } <span class="tok-kw">catch</span> (err) {
+      <span class="tok-kw">throw new</span> <span class="tok-ty">RequeueError</span>(<span class="tok-str">'gateway busy'</span>, { delayMs: <span class="tok-num">5_000</span>, backoff: <span class="tok-lit">false</span>, cause: err });
+    }
+  },
+  { concurrency: <span class="tok-num">10</span>, autoTouch: <span class="tok-lit">true</span> },
+);
+
+<span class="tok-kw">await</span> consumer.<span class="tok-fn">connectToNSQLookupd</span>(<span class="tok-str">'127.0.0.1:4161'</span>);</code></pre>
+              </div>
+            </div>
+
+            <div class="code-panel" role="tabpanel" id="panel-iterator" aria-labelledby="tab-iterator" hidden>
+              <div class="code-block">
+                <span class="copy copy-floating">
+                  <button
+                    type="button"
+                    class="copy-button"
+                    command="--copy"
+                    commandfor="code-iterator"
+                    aria-label="Copy Async Iterator example"
+                  >
+                    <svg class="icon-copy" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <rect width="14" height="14" x="8" y="8" rx="2" />
+                      <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
+                    </svg>
+                    <svg class="icon-check" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M20 6 9 17l-5-5" />
+                    </svg>
+                    <svg class="icon-error" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M18 6 6 18M6 6l12 12" />
+                    </svg>
+                  </button>
+                  <span class="tip" role="status"></span>
+                </span>
+                <pre><code id="code-iterator"><span class="tok-kw">import</span> { Consumer } <span class="tok-kw">from</span> <span class="tok-str">'nsqjs'</span>;
+
+<span class="tok-cm">// Explicit Resource Management (`await using`) drains &amp; closes cleanly on scope exit</span>
+<span class="tok-kw">await using</span> consumer = <span class="tok-kw">new</span> <span class="tok-ty">Consumer</span>(<span class="tok-str">'orders'</span>, <span class="tok-str">'audit'</span>, {
+  maxInFlight: <span class="tok-num">10</span>,
+  tls: { servername: <span class="tok-str">'nsqd.internal'</span> },
+});
+
+<span class="tok-kw">await</span> consumer.<span class="tok-fn">connectToNSQD</span>(<span class="tok-str">'nsqd.internal:4150'</span>);
+
+<span class="tok-kw">for await</span> (<span class="tok-kw">const</span> msg <span class="tok-kw">of</span> consumer.<span class="tok-fn">messages</span>({
+  max: <span class="tok-num">100</span>,
+  signal: AbortSignal.<span class="tok-fn">timeout</span>(<span class="tok-num">30_000</span>),
+})) {
+  console.<span class="tok-fn">log</span>(msg.id, msg.timestamp, msg.<span class="tok-fn">text</span>());
+  <span class="tok-kw">await</span> msg.<span class="tok-fn">finish</span>();
+}</code></pre>
+              </div>
+            </div>
+
+            <div class="code-panel" role="tabpanel" id="panel-testing" aria-labelledby="tab-testing" hidden>
+              <div class="code-block">
+                <span class="copy copy-floating">
+                  <button
+                    type="button"
+                    class="copy-button"
+                    command="--copy"
+                    commandfor="code-testing"
+                    aria-label="Copy Zero-Port Testing example"
+                  >
+                    <svg class="icon-copy" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <rect width="14" height="14" x="8" y="8" rx="2" />
+                      <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
+                    </svg>
+                    <svg class="icon-check" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M20 6 9 17l-5-5" />
+                    </svg>
+                    <svg class="icon-error" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M18 6 6 18M6 6l12 12" />
+                    </svg>
+                  </button>
+                  <span class="tip" role="status"></span>
+                </span>
+                <pre><code id="code-testing"><span class="tok-kw">import</span> { Consumer, Producer } <span class="tok-kw">from</span> <span class="tok-str">'nsqjs'</span>;
+<span class="tok-kw">import</span> { MockLookupd, MockNSQD } <span class="tok-kw">from</span> <span class="tok-str">'nsqjs/testing'</span>;
+
+<span class="tok-cm">// In-memory V2 wire protocol harness — zero sockets, deterministic timing</span>
+<span class="tok-kw">const</span> mock = <span class="tok-kw">new</span> <span class="tok-ty">MockNSQD</span>();
+<span class="tok-kw">const</span> lookupd = <span class="tok-kw">new</span> <span class="tok-ty">MockLookupd</span>({ orders: [<span class="tok-str">'127.0.0.1:4150'</span>] });
+
+<span class="tok-kw">await using</span> producer = <span class="tok-kw">new</span> <span class="tok-ty">Producer</span>(<span class="tok-str">'127.0.0.1:4150'</span>, {}, { transport: mock.transport });
+<span class="tok-kw">await using</span> consumer = <span class="tok-kw">new</span> <span class="tok-ty">Consumer</span>(<span class="tok-str">'orders'</span>, <span class="tok-str">'billing'</span>, { maxInFlight: <span class="tok-num">5</span> }, {
+  transport: mock.transport,
+  fetchImpl: lookupd.fetchImpl,
+});
+
+consumer.<span class="tok-fn">handle</span>(<span class="tok-kw">async</span> (msg) =&gt; {
+  <span class="tok-cm">// assert handler behavior cleanly in milliseconds</span>
+});
+
+<span class="tok-kw">await</span> consumer.<span class="tok-fn">connectToNSQLookupd</span>(<span class="tok-str">'127.0.0.1:4161'</span>);
+<span class="tok-kw">await</span> producer.<span class="tok-fn">publishJson</span>(<span class="tok-str">'orders'</span>, { id: <span class="tok-str">'ord_1'</span> });
+<span class="tok-kw">await</span> mock.<span class="tok-fn">waitForFinished</span>(<span class="tok-num">1</span>);</code></pre>
+              </div>
+            </div>
+
+            <div class="code-panel" role="tabpanel" id="panel-observability" aria-labelledby="tab-observability" hidden>
+              <div class="code-block">
+                <span class="copy copy-floating">
+                  <button
+                    type="button"
+                    class="copy-button"
+                    command="--copy"
+                    commandfor="code-observability"
+                    aria-label="Copy Errors and Inspection example"
+                  >
+                    <svg class="icon-copy" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <rect width="14" height="14" x="8" y="8" rx="2" />
+                      <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
+                    </svg>
+                    <svg class="icon-check" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M20 6 9 17l-5-5" />
+                    </svg>
+                    <svg class="icon-error" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M18 6 6 18M6 6l12 12" />
+                    </svg>
+                  </button>
+                  <span class="tip" role="status"></span>
+                </span>
+                <pre><code id="code-observability"><span class="tok-kw">import</span> diagnostics <span class="tok-kw">from</span> <span class="tok-str">'node:diagnostics_channel'</span>;
+<span class="tok-kw">import</span> { DIAGNOSTIC_CHANNELS, enableSignalInspection, inspectAll, isNSQError } <span class="tok-kw">from</span> <span class="tok-str">'nsqjs'</span>;
+
+<span class="tok-cm">// Zero-overhead tracing hooks for OpenTelemetry / APMs</span>
+diagnostics.<span class="tok-fn">tracingChannel</span>(DIAGNOSTIC_CHANNELS.CONSUME).<span class="tok-fn">subscribe</span>({
+  <span class="tok-fn">asyncEnd</span>(ctx) {
+    <span class="tok-kw">if</span> (!ctx.error) <span class="tok-fn">recordProcessed</span>(ctx.topic, ctx.channel);
+  },
+});
+
+<span class="tok-cm">// Live JSON snapshots (authSecret &amp; URL credentials always redacted)</span>
+<span class="tok-fn">enableSignalInspection</span>(); <span class="tok-cm">// send SIGUSR2 to dump live state</span>
+app.<span class="tok-fn">get</span>(<span class="tok-str">'/readyz'</span>, () =&gt; Response.<span class="tok-fn">json</span>(<span class="tok-fn">inspectAll</span>()));
+
+<span class="tok-cm">// Exhaustive error narrowing</span>
+<span class="tok-kw">try</span> {
+  <span class="tok-kw">await</span> producer.<span class="tok-fn">publish</span>(<span class="tok-str">'orders'</span>, payload);
+} <span class="tok-kw">catch</span> (err) {
+  <span class="tok-kw">if</span> (<span class="tok-fn">isNSQError</span>(err, <span class="tok-str">'ERR_NSQ_TIMEOUT'</span>)) {
+    console.<span class="tok-fn">warn</span>(err.phase, err.timeoutMs, err.address);
+  }
+}</code></pre>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="features" class="section">
+        <div class="container">
+          <div class="section-head">
+            <p class="section-kicker">Protocol &amp; Features</p>
+            <h2>Full NSQ V2 protocol support for production</h2>
+            <p class="section-desc">
+              Implements every capability tracked on the official
+              <a href="https://nsq.io/clients/client_libraries.html" target="_blank" rel="noopener noreferrer">nsq.io client libraries matrix</a>
+              with <code>go-nsq</code> parity and zero native bindings.
+            </p>
+          </div>
+
+          <div class="protocol-matrix" aria-label="NSQ client library feature support">
+            <div class="matrix-header">
+              <div>
+                <h3>NSQ Client Feature Matrix</h3>
+                <p class="matrix-sub">All 8 official <code>nsq.io</code> client capabilities supported out of the box</p>
+              </div>
+              <span class="matrix-summary">8 / 8 supported</span>
+            </div>
+
+            <ul class="matrix-grid">
+              <li class="matrix-item">
+                <span class="matrix-check" aria-hidden="true">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5" /></svg>
+                </span>
+                <div>
+                  <strong>SUB</strong>
+                  <p><code>SUB</code>, adaptive &amp; even <code>RDY</code>, <code>FIN</code>, <code>REQ</code>, <code>TOUCH</code> / <code>autoTouch</code>, <code>CLS</code>, <code>pause()</code>, and <code>changeMaxInFlight()</code>.</p>
+                </div>
+              </li>
+              <li class="matrix-item">
+                <span class="matrix-check" aria-hidden="true">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5" /></svg>
+                </span>
+                <div>
+                  <strong>PUB / MPUB / DPUB</strong>
+                  <p>Single, batched multi-publish, and deferred publish with FIFO pipelining, <code>flush()</code>, and <code>ProducerPool</code> failover.</p>
+                </div>
+              </li>
+              <li class="matrix-item">
+                <span class="matrix-check" aria-hidden="true">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5" /></svg>
+                </span>
+                <div>
+                  <strong>Discovery</strong>
+                  <p><code>nsqlookupd</code> HTTP polling with jitter, multi-host deduplication, dynamic node churn, and direct <code>nsqd</code> auto-reconnect.</p>
+                </div>
+              </li>
+              <li class="matrix-item">
+                <span class="matrix-check" aria-hidden="true">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5" /></svg>
+                </span>
+                <div>
+                  <strong>Backoff</strong>
+                  <p><code>ExponentialStrategy</code>, <code>FullJitterStrategy</code> (capped <code>maxLevel</code>), custom strategies, and single-connection probing.</p>
+                </div>
+              </li>
+              <li class="matrix-item">
+                <span class="matrix-check" aria-hidden="true">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5" /></svg>
+                </span>
+                <div>
+                  <strong>TLS</strong>
+                  <p>In-place <code>tls_v1</code> upgrade, fail-closed TLS 1.2+, custom CA, SNI, mTLS, and zero-restart cert rotation via async <code>tls</code> providers + <code>reconnect()</code>.</p>
+                </div>
+              </li>
+              <li class="matrix-item">
+                <span class="matrix-check" aria-hidden="true">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5" /></svg>
+                </span>
+                <div>
+                  <strong>Snappy &amp; Deflate</strong>
+                  <p>Pure-TypeScript framed Snappy (zero native addons) plus streaming raw Deflate (<code>deflateLevel</code> 1&ndash;9).</p>
+                </div>
+              </li>
+              <li class="matrix-item">
+                <span class="matrix-check" aria-hidden="true">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5" /></svg>
+                </span>
+                <div>
+                  <strong>Sampling</strong>
+                  <p>Server-side <code>sample_rate</code> (<code>1&ndash;99%</code>) negotiated via <code>IDENTIFY</code> for probabilistic consumption.</p>
+                </div>
+              </li>
+              <li class="matrix-item">
+                <span class="matrix-check" aria-hidden="true">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5" /></svg>
+                </span>
+                <div>
+                  <strong>AUTH</strong>
+                  <p><code>AUTH</code> handshake with static secrets or rotating async <code>authSecret</code> callbacks and HTTPS lookupd auth guard.</p>
+                </div>
+              </li>
+            </ul>
+
+            <p class="matrix-footnote">
+              Also negotiates <code>IDENTIFY</code> feature metadata, <code>NOP</code> heartbeats, server
+              <code>output_buffer_size</code> / <code>output_buffer_timeout</code>, <code>msg_timeout</code>,
+              and heterogeneous <code>max_rdy_count</code> water-filling.
+            </p>
+          </div>
+
+          <div class="bento-grid">
+            <article class="feature-card">
+              <div class="feature-icon" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83" />
+                </svg>
+              </div>
+              <h3><code>go-nsq</code> Parity &amp; Adaptive RDY</h3>
+              <p>
+                Full V2 protocol with <code>nsqlookupd</code> polling &amp; jitter, adaptive RDY redistribution that borrows
+                surplus credits from idle <code>nsqd</code>s, water-filling <code>max_rdy_count</code>, backoff strategies,
+                and graceful <code>CLS</code> drain.
+              </p>
+            </article>
+
+            <article class="feature-card">
+              <div class="feature-icon" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z" />
+                  <path d="m3.3 7 8.7 5 8.7-5M12 22V12" />
+                </svg>
+              </div>
+              <h3>Built-in Pure-TS Snappy &amp; Deflate</h3>
+              <p>
+                Framed Snappy codec written in pure TypeScript with bounded 64 KiB chunk caps, plus streaming raw Deflate.
+                Ships cleanly to <code>node:22-alpine</code>, <code>distroless</code>, Bun, Deno, and ARM64 with zero build tools.
+              </p>
+            </article>
+
+            <article class="feature-card">
+              <div class="feature-icon" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="m18 16 4-4-4-4M6 8l-4 4 4 4M14.5 4l-5 16" />
+                </svg>
+              </div>
+              <h3>End-to-End Type Safety</h3>
+              <p>
+                Bind topics to any <a href="https://standardschema.dev/" target="_blank" rel="noopener noreferrer">Standard Schema v1</a>
+                library (Zod, Valibot, ArkType) or custom validator via <code>defineTopic()</code>.
+                Discriminated <code>NSQError</code> subclasses narrow cleanly with <code>isNSQError()</code>.
+              </p>
+            </article>
+
+            <article class="feature-card">
+              <div class="feature-icon" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z" />
+                  <path d="m9 12 2 2 4-4" />
+                </svg>
+              </div>
+              <h3>Hardened Security Defaults</h3>
+              <p>
+                Fail-closed TLS 1.2+, rotating async <code>authSecret</code> callbacks, strict frame &amp; lookupd body
+                caps against zip bombs/OOM, redirect blocking, credential redaction, and <code>allowNsqdAddress</code> allowlisting.
+              </p>
+            </article>
+
+            <article class="feature-card">
+              <div class="feature-icon" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M3 3v18h18" />
+                  <path d="m19 9-5 5-4-4-3 3" />
+                </svg>
+              </div>
+              <h3>Observability &amp; Live Inspection</h3>
+              <p>
+                Zero-overhead <code>node:diagnostics_channel</code> tracing for OpenTelemetry/APMs, JSON-serializable
+                <code>inspectAll()</code> snapshots for <code>/readyz</code>, V8 inspector access, and opt-in <code>SIGUSR2</code> dumps.
+              </p>
+            </article>
+
+            <article class="feature-card">
+              <div class="feature-icon" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect width="18" height="18" x="3" y="3" rx="2" />
+                  <path d="M9 12h6M12 9v6" />
+                </svg>
+              </div>
+              <h3>Resilient Lifecycle &amp; Containers</h3>
+              <p>
+                Pipelined <code>ProducerPool</code> with unhealthy cooldown &amp; unbiased failover, async DLQ
+                <code>onDiscard</code>, queue-aware <code>autoTouch</code>, <code>AbortSignal</code> shutdown bounds,
+                TCP keep-alive, and <code>TCP_NODELAY</code>.
+              </p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section id="configuration" class="section">
+        <div class="container">
+          <div class="section-head">
+            <p class="section-kicker">Configuration</p>
+            <h2>Predictable <code>go-nsq</code> defaults with upfront validation</h2>
+            <p class="section-desc">
+              All durations are in <strong>milliseconds</strong> and validated at construction time with
+              <code>NSQConfigError</code>. Lowering <code>readTimeout</code> or <code>maxRequeueDelay</code>
+              automatically scales default <code>heartbeatInterval</code> and <code>defaultRequeueDelay</code> to match.
+            </p>
+          </div>
+
+          <div class="config-controls" data-config-filter role="group" aria-label="Filter configuration options">
+            <button type="button" class="filter-tab is-active" data-filter="all" aria-pressed="true">All Options</button>
+            <button type="button" class="filter-tab" data-filter="consumer" aria-pressed="false">Consumer</button>
+            <button type="button" class="filter-tab" data-filter="transport" aria-pressed="false">Producer &amp; Transport</button>
+            <button type="button" class="filter-tab" data-filter="security" aria-pressed="false">Security &amp; Auth</button>
+          </div>
+
+          <div class="table-wrap" tabindex="0" aria-label="Configuration reference table">
+            <table class="config-table" data-config-table>
+              <thead>
+                <tr>
+                  <th scope="col">Option</th>
+                  <th scope="col">Scope</th>
+                  <th scope="col">Default</th>
+                  <th scope="col">Description</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr data-cat="consumer">
+                  <th scope="row"><code>maxInFlight</code></th>
+                  <td><span class="scope-tag">Consumer</span></td>
+                  <td class="mono"><code>1</code></td>
+                  <td>Max unacknowledged messages across all connected <code>nsqd</code>s (<code>&gt;= 1</code>).</td>
+                </tr>
+                <tr data-cat="consumer">
+                  <th scope="row"><code>rdyRedistribution</code></th>
+                  <td><span class="scope-tag">Consumer</span></td>
+                  <td class="mono"><code>'adaptive'</code></td>
+                  <td><code>'adaptive'</code> borrows surplus RDY from idle <code>nsqd</code>s down to floor <code>1</code>; <code>'even'</code> splits statically.</td>
+                </tr>
+                <tr data-cat="consumer">
+                  <th scope="row"><code>maxAttempts</code></th>
+                  <td><span class="scope-tag">Consumer</span></td>
+                  <td class="mono"><code>5</code></td>
+                  <td>Delivery attempts before auto-discarding and invoking <code>hooks.onDiscard</code> (<code>0</code>&ndash;<code>65_535</code>; <code>0</code> = unlimited).</td>
+                </tr>
+                <tr data-cat="consumer">
+                  <th scope="row"><code>msgTimeout</code></th>
+                  <td><span class="scope-tag">Consumer</span></td>
+                  <td class="mono"><code>0</code></td>
+                  <td>Per-message timeout override in ms (<code>0</code> = <code>nsqd</code> server default, or <code>&gt;= 1_000</code>).</td>
+                </tr>
+                <tr data-cat="consumer">
+                  <th scope="row"><code>backoffStrategy</code></th>
+                  <td><span class="scope-tag">Consumer</span></td>
+                  <td class="mono"><code>'exponential'</code></td>
+                  <td><code>'exponential'</code>, <code>'full-jitter'</code>, or custom <code>BackoffStrategy</code> object.</td>
+                </tr>
+                <tr data-cat="consumer">
+                  <th scope="row"><code>backoffMultiplier</code> / <code>maxBackoffDuration</code></th>
+                  <td><span class="scope-tag">Consumer</span></td>
+                  <td class="mono"><code>1_000</code> / <code>120_000</code></td>
+                  <td>Base backoff step and cap in ms (<code>0</code> disables consumer backoff).</td>
+                </tr>
+                <tr data-cat="consumer">
+                  <th scope="row"><code>defaultRequeueDelay</code> / <code>maxRequeueDelay</code></th>
+                  <td><span class="scope-tag">Consumer</span></td>
+                  <td class="mono"><code>90_000</code> / <code>900_000</code></td>
+                  <td>Requeue delay base (multiplied by attempt count) and upper bound in ms.</td>
+                </tr>
+                <tr data-cat="consumer">
+                  <th scope="row"><code>lookupdPollInterval</code> / <code>lookupdPollJitter</code></th>
+                  <td><span class="scope-tag">Consumer</span></td>
+                  <td class="mono"><code>60_000</code> / <code>0.3</code></td>
+                  <td><code>nsqlookupd</code> discovery poll interval (<code>10..300_000</code> ms) and random jitter fraction (<code>0..1</code>).</td>
+                </tr>
+                <tr data-cat="consumer">
+                  <th scope="row"><code>lowRdyIdleTimeout</code> / <code>lowRdyTimeout</code></th>
+                  <td><span class="scope-tag">Consumer</span></td>
+                  <td class="mono"><code>10_000</code> / <code>30_000</code></td>
+                  <td>Idle threshold and max hold time before rotating RDY in low-RDY / adaptive modes.</td>
+                </tr>
+                <tr data-cat="consumer">
+                  <th scope="row"><code>rdyRedistributeInterval</code></th>
+                  <td><span class="scope-tag">Consumer</span></td>
+                  <td class="mono"><code>5_000</code></td>
+                  <td>Cadence for low-RDY and adaptive RDY redistribution checks (<code>1..5_000</code> ms).</td>
+                </tr>
+                <tr data-cat="consumer">
+                  <th scope="row"><code>sampleRate</code></th>
+                  <td><span class="scope-tag">Consumer</span></td>
+                  <td class="mono"><code>0</code></td>
+                  <td>Percentage of topic messages delivered (<code>1..99</code>; <code>0</code> disables sampling).</td>
+                </tr>
+                <tr data-cat="transport">
+                  <th scope="row"><code>dialTimeout</code> / <code>readTimeout</code> / <code>writeTimeout</code></th>
+                  <td><span class="scope-tag is-shared">Shared</span></td>
+                  <td class="mono"><code>1_000</code> / <code>60_000</code> / <code>1_000</code></td>
+                  <td>TCP dial, socket inactivity read, and write/drain timeouts in ms.</td>
+                </tr>
+                <tr data-cat="transport">
+                  <th scope="row"><code>heartbeatInterval</code></th>
+                  <td><span class="scope-tag is-shared">Shared</span></td>
+                  <td class="mono"><code>30_000</code></td>
+                  <td>Server heartbeat cadence in ms (<code>100..readTimeout</code>, or <code>-1</code> to disable).</td>
+                </tr>
+                <tr data-cat="transport">
+                  <th scope="row"><code>snappy</code> / <code>deflate</code> / <code>deflateLevel</code></th>
+                  <td><span class="scope-tag is-shared">Shared</span></td>
+                  <td class="mono"><code>false</code> / <code>false</code> / <code>6</code></td>
+                  <td>Stream compression (mutually exclusive). Built-in pure-TS Snappy or raw Deflate (<code>1..9</code>).</td>
+                </tr>
+                <tr data-cat="transport">
+                  <th scope="row"><code>outputBufferSize</code> / <code>outputBufferTimeout</code></th>
+                  <td><span class="scope-tag is-shared">Shared</span></td>
+                  <td class="mono"><code>16_384</code> / <code>250</code></td>
+                  <td>Server-side TCP output buffer bytes (<code>-1</code> disables) and flush interval in ms.</td>
+                </tr>
+                <tr data-cat="transport security">
+                  <th scope="row"><code>maxMsgSize</code></th>
+                  <td><span class="scope-tag is-shared">Shared</span></td>
+                  <td class="mono"><code>16_777_216</code></td>
+                  <td>16 MiB cap enforced on both inbound frames (OOM/bomb guard) and outbound <code>PUB</code>/<code>MPUB</code>/<code>DPUB</code>.</td>
+                </tr>
+                <tr data-cat="transport">
+                  <th scope="row"><code>clientId</code> / <code>hostname</code> / <code>userAgent</code></th>
+                  <td><span class="scope-tag is-shared">Shared</span></td>
+                  <td class="mono">OS host / <code>nsqjs/1.0.0</code></td>
+                  <td>Client metadata sent during <code>IDENTIFY</code> (set explicit <code>clientId</code> in containers).</td>
+                </tr>
+                <tr data-cat="transport">
+                  <th scope="row"><code>logLevel</code> / <code>logger</code></th>
+                  <td><span class="scope-tag is-shared">Shared</span></td>
+                  <td class="mono"><code>'warn'</code></td>
+                  <td><code>'debug' | 'info' | 'warn' | 'error' | 'silent'</code>, or pass a custom structured <code>Logger</code>.</td>
+                </tr>
+                <tr data-cat="security">
+                  <th scope="row"><code>tls</code></th>
+                  <td><span class="scope-tag is-shared">Shared</span></td>
+                  <td class="mono"><code>false</code></td>
+                  <td><code>true</code>, <code>TlsOptions</code>, or async provider <code>() =&gt; TlsOptions | Promise&lt;TlsOptions&gt;</code> for zero-restart mTLS cert rotation (fail-closed TLS 1.2+).</td>
+                </tr>
+                <tr data-cat="security">
+                  <th scope="row"><code>authSecret</code></th>
+                  <td><span class="scope-tag is-shared">Shared</span></td>
+                  <td class="mono"><code>''</code></td>
+                  <td>Static secret or async provider <code>() =&gt; string | Promise&lt;string&gt;</code> (non-enumerable, redacted in snapshots).</td>
+                </tr>
+                <tr data-cat="security consumer">
+                  <th scope="row"><code>requireHttpsLookupdAuth</code></th>
+                  <td><span class="scope-tag">Consumer</span></td>
+                  <td class="mono"><code>false</code></td>
+                  <td>Refuse sending <code>Authorization: Bearer</code> headers over plain <code>http://</code> lookupd URLs.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="config-notes">
+            <p>
+              <strong>Handler &amp; runtime options:</strong>
+              <code>consumer.handle(fn, { concurrency, autoTouch })</code> controls concurrency and queue-aware touch intervals;
+              <code>ConsumerOptions.allowNsqdAddress</code> allowlists discovered <code>nsqd</code> hosts;
+              <code>ProducerPoolOptions</code> adds <code>maxAttempts</code> (default <code>3</code>) and <code>unhealthyCooldownMs</code> (default <code>1_000</code>).
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section id="benchmarks" class="section">
+        <div class="container">
+          <div class="section-head">
+            <p class="section-kicker">Performance</p>
+            <h2>Faster than <code>nsqjs@0.13</code> and on par with <code>go-nsq</code></h2>
+            <p class="section-desc">
+              Measured against local <code>nsqd v1.3.0</code> on Apple Silicon across <code>nsqjs@0.13</code>,
+              <code>go-nsq v1.1.0</code> (Go 1.27), Node.js 24, Bun, and Deno.
+              Reproducible locally with <code>npm run bench -- --compare-old</code>.
+            </p>
+          </div>
+
+          <div class="config-notes bench-intro-note">
+            <p>
+              <strong>A note on these numbers:</strong> Don&rsquo;t get too caught up in synthetic microbenchmarks &mdash;
+              in real services, your handler work and network I/O dominate. The two practical takeaways are that
+              <code>nsqjs@1.0</code> is considerably more performant than <code>0.x</code>, and that for all practical
+              purposes it is on par with the Go client (<code>go-nsq</code>).
+            </p>
+          </div>
+
+          <div class="bench-widget" data-bench>
+            <div class="bench-controls" role="group" aria-label="Benchmark scenario">
+              <button type="button" class="filter-tab is-active" data-bench-key="plain" aria-pressed="true">
+                Plain Consume
+              </button>
+              <button type="button" class="filter-tab" data-bench-key="pub" aria-pressed="false">
+                Pipelined PUB
+              </button>
+              <button type="button" class="filter-tab" data-bench-key="mpub" aria-pressed="false">
+                Batched MPUB
+              </button>
+              <button type="button" class="filter-tab" data-bench-key="rtt" aria-pressed="false">
+                E2E RTT (p50)
+              </button>
+              <button type="button" class="filter-tab" data-bench-key="snappy" aria-pressed="false">
+                Snappy Consume
+              </button>
+              <button type="button" class="filter-tab" data-bench-key="deflate" aria-pressed="false">
+                Deflate Consume
+              </button>
+            </div>
+
+            <div class="bench-chart-header">
+              <div>
+                <h3 id="bench-chart-title">Plain Consume (256 B, RDY 200)</h3>
+                <p id="bench-chart-note" class="bench-note">Higher is better &middot; sustained uncompressed consume throughput</p>
+              </div>
+              <span id="bench-chart-badge" class="speedup-badge">4.6&times; vs 0.13 &middot; 4.3&times; vs go-nsq</span>
+            </div>
+
+            <div class="bench-bars" id="bench-bars" aria-live="polite">
+              <div class="bar-row">
+                <div class="bar-meta">
+                  <span class="bar-label">nsqjs@1.0 &middot; Deno</span>
+                  <span class="bar-value">570k msg/s</span>
+                </div>
+                <div class="bar-track"><div class="bar-fill is-winner" style="inline-size: 100%"></div></div>
+              </div>
+              <div class="bar-row">
+                <div class="bar-meta">
+                  <span class="bar-label">nsqjs@1.0 &middot; Node 24</span>
+                  <span class="bar-value">544k msg/s</span>
+                </div>
+                <div class="bar-track"><div class="bar-fill" style="inline-size: 95.4%"></div></div>
+              </div>
+              <div class="bar-row">
+                <div class="bar-meta">
+                  <span class="bar-label">nsqjs@1.0 &middot; Bun</span>
+                  <span class="bar-value">445k msg/s</span>
+                </div>
+                <div class="bar-track"><div class="bar-fill" style="inline-size: 78.1%"></div></div>
+              </div>
+              <div class="bar-row">
+                <div class="bar-meta">
+                  <span class="bar-label">go-nsq v1.1 &middot; Go 1.27</span>
+                  <span class="bar-value">134k msg/s</span>
+                </div>
+                <div class="bar-track"><div class="bar-fill is-go" style="inline-size: 23.5%"></div></div>
+              </div>
+              <div class="bar-row">
+                <div class="bar-meta">
+                  <span class="bar-label">nsqjs@0.13 &middot; Node</span>
+                  <span class="bar-value">124k msg/s</span>
+                </div>
+                <div class="bar-track"><div class="bar-fill is-baseline" style="inline-size: 21.8%"></div></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="table-wrap" tabindex="0" aria-label="Full benchmark comparison table">
+            <table class="bench-table">
+              <thead>
+                <tr>
+                  <th scope="col">Scenario</th>
+                  <th scope="col" class="num"><code>nsqjs@0.13</code></th>
+                  <th scope="col" class="num"><code>go-nsq v1.1</code></th>
+                  <th scope="col" class="num"><code>nsqjs@1.0</code> (Node 24)</th>
+                  <th scope="col" class="num"><code>nsqjs@1.0</code> (Bun)</th>
+                  <th scope="col" class="num"><code>nsqjs@1.0</code> (Deno)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th scope="row">Plain Consume <span class="row-sub">256 B, RDY 200</span></th>
+                  <td class="num">124k msg/s</td>
+                  <td class="num">134k msg/s</td>
+                  <td class="num">544k msg/s</td>
+                  <td class="num">445k msg/s</td>
+                  <td class="num is-best">570k msg/s <span class="delta">4.6&times;</span></td>
+                </tr>
+                <tr>
+                  <th scope="row">Pipelined <code>PUB</code> <span class="row-sub">256 B, 100 conc.</span></th>
+                  <td class="num">97k msg/s</td>
+                  <td class="num">90k msg/s</td>
+                  <td class="num">188k msg/s</td>
+                  <td class="num is-best">195k msg/s <span class="delta">2.0&times;</span></td>
+                  <td class="num">171k msg/s</td>
+                </tr>
+                <tr>
+                  <th scope="row">Batched <code>MPUB</code> <span class="row-sub">256 B &times; 100</span></th>
+                  <td class="num">281k msg/s</td>
+                  <td class="num is-best">1.14M msg/s</td>
+                  <td class="num">1.06M msg/s <span class="delta">3.8&times;</span></td>
+                  <td class="num">966k msg/s</td>
+                  <td class="num">920k msg/s</td>
+                </tr>
+                <tr>
+                  <th scope="row">Snappy Consume <span class="row-sub">1 KB JSON</span></th>
+                  <td class="num">23k msg/s</td>
+                  <td class="num">32k msg/s</td>
+                  <td class="num is-best">268k msg/s <span class="delta">11.4&times;</span></td>
+                  <td class="num">220k msg/s</td>
+                  <td class="num">235k msg/s</td>
+                </tr>
+                <tr>
+                  <th scope="row">Deflate Consume <span class="row-sub">1 KB JSON</span></th>
+                  <td class="num">29k msg/s</td>
+                  <td class="num">43k msg/s</td>
+                  <td class="num">193k msg/s</td>
+                  <td class="num">186k msg/s</td>
+                  <td class="num is-best">206k msg/s <span class="delta">7.1&times;</span></td>
+                </tr>
+                <tr>
+                  <th scope="row">E2E RTT <span class="row-sub">p50 / p99</span></th>
+                  <td class="num">72 / 133 &mu;s</td>
+                  <td class="num">60 / 109 &mu;s</td>
+                  <td class="num">61 / 113 &mu;s</td>
+                  <td class="num is-best">58 / 101 &mu;s</td>
+                  <td class="num">63 / 109 &mu;s</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <p class="bench-footnote">
+            <code>nsqjs@1.0</code> corks synchronous <code>FIN</code> and pipelined <code>PUB</code> writes into shared
+            TCP writes and compression chunks, whereas <code>go-nsq</code> calls <code>Flush()</code> per command; on
+            explicitly batched <code>MPUB</code>, <code>go-nsq</code> leads by ~7% (<code>1.14M</code> vs <code>1.06M msg/s</code>)
+            with lower baseline RSS. Speedup multiples compare against <code>nsqjs@0.13</code>.
+          </p>
+        </div>
+      </section>
+
+      <section id="upgrade" class="section">
+        <div class="container">
+          <div class="upgrade-box">
+            <div class="upgrade-copy">
+              <p class="section-kicker">Migration &amp; Docs</p>
+              <h2>Upgrading from <code>nsqjs</code> 0.x?</h2>
+              <p>
+                <code>nsqjs@1.0</code> replaces CoffeeScript-era <code>EventEmitter</code> callbacks with standard
+                <code>async</code>/<code>await</code>, ESM, built-in TypeScript types, and zero-dependency Snappy.
+                Follow the step-by-step migration guide or point your coding agent at <code>llms.txt</code>.
+              </p>
+              <div class="upgrade-links">
+                <a
+                  class="btn btn-primary"
+                  href="https://github.com/dudleycarr/nsqjs/blob/main/UPGRADING.md"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Read UPGRADING.md
+                </a>
+                <a
+                  class="btn btn-secondary"
+                  href="https://github.com/dudleycarr/nsqjs/blob/main/SECURITY.md"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Security Policy
+                </a>
+                <a
+                  class="btn btn-secondary"
+                  href="https://github.com/dudleycarr/nsqjs/blob/main/skills/nsqjs/SKILL.md"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Agent Skill
+                </a>
+              </div>
+            </div>
+
+            <div class="upgrade-diff">
+              <div class="diff-pane">
+                <div class="diff-label is-old">0.x &middot; Reader callbacks</div>
+                <pre><code><span class="tok-kw">const</span> reader = <span class="tok-kw">new</span> nsq.<span class="tok-ty">Reader</span>(<span class="tok-str">'orders'</span>, <span class="tok-str">'billing'</span>, {
+  lookupdHTTPAddresses: <span class="tok-str">'127.0.0.1:4161'</span>,
+});
+reader.<span class="tok-fn">connect</span>();
+reader.<span class="tok-fn">on</span>(<span class="tok-str">'message'</span>, (msg) =&gt; {
+  <span class="tok-fn">handle</span>(msg.<span class="tok-fn">json</span>(), (err) =&gt; {
+    err ? msg.<span class="tok-fn">requeue</span>() : msg.<span class="tok-fn">finish</span>();
+  });
+});</code></pre>
+              </div>
+              <div class="diff-pane">
+                <div class="diff-label is-new">1.0 &middot; Consumer async/await</div>
+                <pre><code><span class="tok-kw">await using</span> consumer = <span class="tok-kw">new</span> <span class="tok-ty">Consumer</span>(<span class="tok-str">'orders'</span>, <span class="tok-str">'billing'</span>, {
+  maxInFlight: <span class="tok-num">20</span>,
+  snappy: <span class="tok-lit">true</span>,
+});
+consumer.<span class="tok-fn">handle</span>(<span class="tok-kw">async</span> (msg) =&gt; {
+  <span class="tok-kw">await</span> <span class="tok-fn">handle</span>(msg.<span class="tok-fn">json</span>(OrderSchema));
+});
+<span class="tok-kw">await</span> consumer.<span class="tok-fn">connectToNSQLookupd</span>(<span class="tok-str">'127.0.0.1:4161'</span>);</code></pre>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <div class="footer-meta">
+          <strong>nsqjs</strong>
+          <span>&middot;</span>
+          <span>MIT License</span>
+          <span>&middot;</span>
+          <span>Maintained by <a href="https://github.com/dudleycarr" target="_blank" rel="noopener noreferrer">Dudley Carr</a></span>
+        </div>
+        <nav class="footer-links" aria-label="Footer">
+          <a href="api.html">API Docs</a>
+          <a href="https://github.com/dudleycarr/nsqjs" target="_blank" rel="noopener noreferrer">GitHub</a>
+          <a href="https://www.npmjs.com/package/nsqjs" target="_blank" rel="noopener noreferrer">npm</a>
+          <a href="https://github.com/dudleycarr/nsqjs/blob/main/CHANGELOG.md" target="_blank" rel="noopener noreferrer">Changelog</a>
+          <a href="https://github.com/dudleycarr/nsqjs/blob/main/UPGRADING.md" target="_blank" rel="noopener noreferrer">Upgrading</a>
+          <a href="https://github.com/dudleycarr/nsqjs/blob/main/SECURITY.md" target="_blank" rel="noopener noreferrer">Security</a>
+          <a href="https://github.com/dudleycarr/nsqjs/blob/main/llms.txt" target="_blank" rel="noopener noreferrer">llms.txt</a>
+        </nav>
+      </div>
+    </footer>
+  </body>
+</html>
